@@ -14,14 +14,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/bsc",
     "/feed",
     "/docs",
+    "/all-wallets",
+    "/polymarket",
+    "/smart-money",
+    "/trending",
     "/community",
     "/calendar",
-    "/submit",
   ];
 
   const entries: MetadataRoute.Sitemap = staticPages.map((path) => ({
     url: `${baseUrl}${path}`,
-    lastModified: new Date(),
     changeFrequency: path === "" ? "daily" : "weekly",
     priority: path === "" ? 1 : 0.8,
   }));
@@ -34,23 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getBscGmgnData(),
     ]);
 
-    const kolscanAddresses = [...new Set(kolscan.map((e) => e.wallet_address))];
-    for (const addr of kolscanAddresses) {
+    const addresses = new Set([
+      ...kolscan.map((e) => e.wallet_address),
+      ...solGmgn.map((w) => w.wallet_address),
+      ...bscGmgn.map((w) => w.wallet_address),
+    ]);
+    for (const addr of addresses) {
       entries.push({
         url: `${baseUrl}/wallet/${addr}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
-    }
-
-    const gmgnAddresses = [
-      ...new Set([...solGmgn, ...bscGmgn].map((w) => w.wallet_address)),
-    ];
-    for (const addr of gmgnAddresses) {
-      entries.push({
-        url: `${baseUrl}/wallet/${addr}`,
-        lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 0.6,
       });
