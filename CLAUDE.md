@@ -238,4 +238,4 @@ Full documentation lives in `docs/`:
 - `docs/data-sources.md`: fetcher roadmap and external API status
 - `docs/scrapers.md`: scraper details
 - `docs/mcp-server.md`: MCP server tools
-- `docs/deployment.md`: Vercel + environment setup
+- `docs/deployment.md`: Cloud Run, Cloudflare and environment setup

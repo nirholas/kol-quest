@@ -11,7 +11,7 @@
  *  - /api/openapi.json  — OpenAPI spec for agent discoverability
  *  - /api/og            - Open Graph share image referenced by every page's meta tags
  *  - /api/admin         — Admin management (session + role protected at handler level)
- *  - /api/cron          — Vercel cron jobs (protected by CRON_SECRET header)
+ *  - /api/cron          — Cloud Scheduler jobs (protected by CRON_SECRET bearer token)
  *  - /api/cache         — Internal cache management (admin-only at handler level)
  *  - /api/trades/ingest — Internal trade ingestion (protected by INGEST_SECRET)
  *

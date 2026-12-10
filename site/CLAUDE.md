@@ -50,6 +50,6 @@ in `lib/x402.ts`. Session-authenticated users (web app) bypass payment automatic
 - `/api/openapi.json`: OpenAPI spec for agent discoverability
 - `/api/og`: Open Graph share image used by every page's meta tags
 - `/api/admin`: Protected by session + admin role check at handler level
-- `/api/cron`: Protected by `CRON_SECRET` header (Vercel cron)
+- `/api/cron`: Protected by `Authorization: Bearer <CRON_SECRET>` (called by the Cloud Scheduler job `kol-quest-analytics-refresh` every 15 minutes)
 - `/api/cache`: Internal cache management
 - `/api/trades/ingest`: Protected by `INGEST_SECRET` header

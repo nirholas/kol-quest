@@ -3,7 +3,7 @@ import { executeDuneQuery, DUNE_QUERIES } from "@/lib/proxy/sources/dune";
 import { executeFlipsideQuery, FLIPSIDE_QUERIES } from "@/lib/proxy/sources/flipside";
 
 export async function GET(req: Request) {
-  // Ensure this is called by Vercel cron
+  // Only the Cloud Scheduler job (or an operator) holding CRON_SECRET may trigger a refresh
   const authHeader = req.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return new NextResponse("Unauthorized", { status: 401 });

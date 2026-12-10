@@ -52,7 +52,7 @@ npm run db:push
 
 ### Cloud Run + Cloudflare (production)
 
-kol.quest runs this way. Cloud Run builds `site/` from source, and the Cloudflare Worker in `deploy/cloudflare-proxy/` serves `kol.quest` and `www.kol.quest` by forwarding to the `run.app` URL. Secrets come from Secret Manager. Vercel crons don't run on Cloud Run, so the Cloud Scheduler job `kol-quest-analytics-refresh` calls `/api/cron/analytics-refresh` every 15 minutes with the `CRON_SECRET` bearer token. For commands, see [deploy-cloudflare.md](deploy-cloudflare.md).
+kol.quest runs this way. Cloud Run builds `site/` from source, and the Cloudflare Worker in `deploy/cloudflare-proxy/` serves `kol.quest` and `www.kol.quest` by forwarding to the `run.app` URL. Secrets come from Secret Manager. Cloud Run has no built-in cron, so the Cloud Scheduler job `kol-quest-analytics-refresh` calls `/api/cron/analytics-refresh` every 15 minutes with the `CRON_SECRET` bearer token. For commands, see [deploy-cloudflare.md](deploy-cloudflare.md).
 
 ### Self-Hosted
 
@@ -179,14 +179,16 @@ Rate limits by endpoint:
 
 ### Security Headers
 
-The `vercel.json` file configures security headers for all routes:
+`site/next.config.js` (`headers()`) sets these on every route, so they apply on any host that runs the Next.js server:
 
 - `X-Content-Type-Options: nosniff`: prevents MIME type sniffing
-- `X-Frame-Options: DENY/SAMEORIGIN`: prevents clickjacking (DENY for API, SAMEORIGIN for pages)
-- `Strict-Transport-Security`: enforces HTTPS
-- `X-XSS-Protection`: legacy XSS protection (API routes)
+- `X-Frame-Options: DENY`: prevents clickjacking
 - `Referrer-Policy: strict-origin-when-cross-origin`: controls referrer exposure
-- `Permissions-Policy`: disables unnecessary browser features
+- `Permissions-Policy`: disables camera, microphone and geolocation
+- `Content-Security-Policy`: restricts sources, framing (`frame-ancestors 'none'`), base URI and form targets
+- `Link`: advertises `/.well-known/x402.json` as the x402 discovery document
+
+The app does not send `Strict-Transport-Security`. To enforce HTTPS, enable HSTS in Cloudflare for the zone or add the header in `next.config.js`.
 
 ### Response Caching
 
@@ -202,7 +204,7 @@ Read-only API endpoints can be cached by an edge cache or CDN with `Cache-Contro
 | `/api/trades` | 15s | 30s |
 | `/api/submissions` (GET) | 60s | 2min |
 
-This reduces serverless function invocations and improves response times for repeated requests.
+This reduces origin function invocations and improves response times for repeated requests.
 
 ### Additional Security
 

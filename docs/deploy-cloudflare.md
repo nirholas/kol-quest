@@ -52,7 +52,7 @@ The runtime service account `three-ws` needs `roles/secretmanager.secretAccessor
 
 ## Scheduled job
 
-`site/vercel.json` declares a Vercel cron for `/api/cron/analytics-refresh` every 15 minutes, but Vercel crons don't run on Cloud Run. The Cloud Scheduler job `kol-quest-analytics-refresh` (us-central1, `*/15 * * * *` UTC) calls `https://kol.quest/api/cron/analytics-refresh` with `Authorization: Bearer <CRON_SECRET>`.
+Cloud Run has no built-in cron, so the refresh is driven by Cloud Scheduler. The Cloud Scheduler job `kol-quest-analytics-refresh` (us-central1, `*/15 * * * *` UTC) calls `https://kol.quest/api/cron/analytics-refresh` with `Authorization: Bearer <CRON_SECRET>`.
 
 ```bash
 gcloud scheduler jobs describe kol-quest-analytics-refresh --location us-central1
