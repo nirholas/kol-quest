@@ -9,6 +9,7 @@
  *  - /api/auth          — Better-Auth endpoints (auth itself cannot require payment)
  *  - /api/health        — Infra health-check probe
  *  - /api/openapi.json  — OpenAPI spec for agent discoverability
+ *  - /api/og            - Open Graph share image referenced by every page's meta tags
  *  - /api/admin         — Admin management (session + role protected at handler level)
  *  - /api/cron          — Vercel cron jobs (protected by CRON_SECRET header)
  *  - /api/cache         — Internal cache management (admin-only at handler level)
@@ -75,6 +76,7 @@ export const X402_FREE_PREFIXES: string[] = [
   "/api/cache",
   "/api/trades/ingest",
   "/api/discovery", // x402scan discovery — must be freely accessible
+  "/api/og", // Open Graph share image: link previews and crawlers cannot pay
 ];
 
 /** Returns true if the given pathname should be gated by x402. */
