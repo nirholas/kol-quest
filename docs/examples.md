@@ -1,65 +1,36 @@
-# kol-quest examples
+# KolQuest examples
 
-Scrape all KOL wallet data from kolscan.io leaderboard + GMGN smart money
+Runnable snippets for KolQuest, a KOL leaderboard and smart money wallet tracker for Solana and BSC. See [Getting started](./getting-started.md) for prerequisites.
 
-## Example 1
-
-```text
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐     ┌──────────────────┐
-│  DATA SOURCES   │     │    INGESTION     │     │    STORAGE      │     │   APPLICATION    │
-│                 │     │                  │     │                 │     │                  │
-│  KolScan.io     │────>│  scrape.js       │────>│  JSON files     │────>│  Next.js 14      │
-│  GMGN API       │────>│  scrape-axiom.js │     │  (leaderboard,  │     │  (React 18, TS)  │
-│  X / Twitter    │────>│  scrape-x.js     │     │   wallets, X)   │     │                  │
-│                 │     │                  │     │                 │     │  Leaderboards    │
-│                 │     │  ingest-trades   │────>│  PostgreSQL     │────>│  Tracking        │
-│                 │     │  (batch + poll)  │     │  (trades,       │     │  Feed            │
-│                 │     │                  │     │   submissions,  │     │  Community       │
-│                 │     │                  │     │   watchlists,   │     │  Auth            │
-│                 │     │                  │     │   users)        │     │                  │
-└─────────────────┘     └──────────────────┘     └─────────────────┘     └──────────────────┘
-                                                                               │
-                                                                               │
-                                                        ┌──────────────────────┴──────────┐
-                                                        │                                 │
-                                                  ┌─────┴──────┐                ┌─────────┴──────┐
-                                                  │  Bun API   │                │  MCP Server    │
-                                                  │  :3002     │                │  (stdio)       │
-                                                  │  REST/JSON │                │  AI assistants │
-                                                  └────────────┘                └────────────────┘
-```
-
-## Example 2
+## Query the standalone REST API
 
 ```bash
-# Clone the repo
+bun api/index.ts
+curl "http://localhost:3002/api/leaderboard?timeframe=7&sort=winrate&limit=10"
+curl "http://localhost:3002/api/top?timeframe=1&limit=5"
+curl "http://localhost:3002/api/stats"
+```
+
+## Install everything for the scrapers
+
+```bash
 git clone https://github.com/nirholas/kol-quest.git
 cd kol-quest
-
-# Root dependencies (scrapers)
 npm install
-
-# Site dependencies (Next.js app)
 cd site && npm install && cd ..
-
-# Playwright for scraping
 npx playwright install chromium
 sudo npx playwright install-deps chromium   # Linux only
 ```
 
-## Example 3
+`npm run setup` runs the root install and both Playwright steps in one command.
 
-```bash
-npm run setup
-```
-
-## Example 4
+## Configure the web app
 
 ```bash
 cp site/.env.example site/.env
 ```
 
-## Example 5
+## Create the database schema
 
 ```bash
 cd site
@@ -68,15 +39,15 @@ npm run db:generate    # Generate migration SQL from schema changes
 npm run db:migrate     # Apply pending migrations (production)
 ```
 
-## Example 6
+## Refresh the scraped data
 
 ```bash
-npm run scrape          # KolScan KOL leaderboard (~472 wallets)
+npm run scrape          # KolScan KOL leaderboard
 npm run scrape:axiom    # GMGN smart money wallets (Solana + BSC)
 npm run scrape:x        # X/Twitter profiles for KOL social data
 ```
 
-## Example 7
+Copy fresh data to the Next.js app:
 
 ```bash
 cp output/kolscan-leaderboard.json site/data/
@@ -84,7 +55,7 @@ cp solwallets.json site/data/
 cp bscwallets.json site/data/
 ```
 
-## Example 8
+## Run the web app
 
 ```bash
 # Development
@@ -93,6 +64,3 @@ npm run dev
 # Production
 cd site && npm run build && npm start
 ```
-
-
-Every snippet above is taken from the [repository documentation](https://github.com/nirholas/kol-quest#readme).

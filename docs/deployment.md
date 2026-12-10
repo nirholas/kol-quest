@@ -54,17 +54,6 @@ npm run db:push
 
 kol.quest runs this way. Cloud Run builds `site/` from source, and the Cloudflare Worker in `deploy/cloudflare-proxy/` serves `kol.quest` and `www.kol.quest` by forwarding to the `run.app` URL. Secrets come from Secret Manager. Vercel crons don't run on Cloud Run, so the Cloud Scheduler job `kol-quest-analytics-refresh` calls `/api/cron/analytics-refresh` every 15 minutes with the `CRON_SECRET` bearer token. For commands, see [deploy-cloudflare.md](deploy-cloudflare.md).
 
-### Vercel
-
-The Next.js app deploys directly to Vercel:
-
-1. Connect the GitHub repo
-2. Set the root directory to `site`
-3. Set environment variables in the Vercel dashboard
-4. Deploy
-
-**Note:** The scrapers and Bun API server run separately — they're not part of the Vercel deployment.
-
 ### Self-Hosted
 
 Run behind a reverse proxy (nginx, Caddy):
@@ -145,7 +134,7 @@ If you want to run the standalone REST API:
 API_PORT=3002 bun api/index.ts
 ```
 
-This is optional — the Next.js app serves all the same data through its own routes.
+This is optional, the Next.js app serves all the same data through its own routes.
 
 ## Monitoring
 
@@ -192,16 +181,16 @@ Rate limits by endpoint:
 
 The `vercel.json` file configures security headers for all routes:
 
-- `X-Content-Type-Options: nosniff` — prevents MIME type sniffing
-- `X-Frame-Options: DENY/SAMEORIGIN` — prevents clickjacking (DENY for API, SAMEORIGIN for pages)
-- `Strict-Transport-Security` — enforces HTTPS
-- `X-XSS-Protection` — legacy XSS protection (API routes)
-- `Referrer-Policy: strict-origin-when-cross-origin` — controls referrer exposure
-- `Permissions-Policy` — disables unnecessary browser features
+- `X-Content-Type-Options: nosniff`: prevents MIME type sniffing
+- `X-Frame-Options: DENY/SAMEORIGIN`: prevents clickjacking (DENY for API, SAMEORIGIN for pages)
+- `Strict-Transport-Security`: enforces HTTPS
+- `X-XSS-Protection`: legacy XSS protection (API routes)
+- `Referrer-Policy: strict-origin-when-cross-origin`: controls referrer exposure
+- `Permissions-Policy`: disables unnecessary browser features
 
 ### Response Caching
 
-Read-only API endpoints leverage Vercel's edge cache with `Cache-Control` headers:
+Read-only API endpoints can be cached by an edge cache or CDN with `Cache-Control` headers:
 
 | Endpoint | `s-maxage` | `stale-while-revalidate` |
 |----------|------------|--------------------------|

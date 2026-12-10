@@ -1,14 +1,16 @@
 # API Reference
 
 KolQuest has two API surfaces:
-1. **Next.js API routes** (`/api/*`) — serve the web app, handle auth, submissions, trades, watchlists
-2. **Bun REST API** (port 3002) — standalone read-only API for KolScan + GMGN data
+1. **Next.js API routes** (`/api/*`), serve the web app, handle auth, submissions, trades, watchlists
+2. **Bun REST API** (port 3002), standalone read-only API for KolScan + GMGN data
 
 ---
 
 ## Next.js API Routes
 
 Base URL: your app URL (e.g. `http://localhost:3000`)
+
+**Payment gate:** on the hosted site (kol.quest) every `/api/*` data route is gated by x402 (`site/lib/x402.ts`). A request without a signed-in session or a same-origin call costs 0.01 USDC on Base and otherwise returns HTTP 402. Infrastructure routes (`/api/auth`, `/api/health`, `/api/openapi.json`, `/api/og`, admin, cron and internal ingestion) are not gated. Set `X402_ENABLED=false` on a self-hosted app to turn the gate off. The **Auth** lines below describe the route's own session rules, not the payment gate.
 
 ### Submissions
 
@@ -54,12 +56,12 @@ Submit a new wallet for community review.
 }
 ```
 
-- `walletAddress` (required) — trimmed string
-- `chain` (required) — `"solana"` or `"bsc"`
-- `label` (required) — 2–80 chars
-- `notes` (optional) — max 800 chars
-- `twitter` (optional) — https URL
-- `telegram` (optional) — https URL
+- `walletAddress` (required), trimmed string
+- `chain` (required), `"solana"` or `"bsc"`
+- `label` (required), 2-80 chars
+- `notes` (optional), max 800 chars
+- `twitter` (optional), https URL
+- `telegram` (optional), https URL
 
 **Behavior:**
 - Returns 409 if wallet+chain already submitted
@@ -104,10 +106,10 @@ Query trade activity with cursor-based pagination.
 | Param | Type | Description | Default |
 |:------|:-----|:------------|:--------|
 | `chain` | string | `"sol"`, `"bsc"`, or omit for all | all |
-| `wallet` | string | Filter by wallet address | — |
+| `wallet` | string | Filter by wallet address | none |
 | `type` | string | `"buy"` or `"sell"` | all |
-| `limit` | number | 1–200 | 50 |
-| `cursor` | string | ISO timestamp for pagination | — |
+| `limit` | number | 1-200 | 50 |
+| `cursor` | string | ISO timestamp for pagination | none |
 
 **Response:**
 ```json
@@ -277,7 +279,7 @@ Paginated KolScan leaderboard.
 | `order` | string | `asc` or `desc` | `desc` |
 | `page` | number | 1-indexed page number | 1 |
 | `limit` | number | Results per page (max 500) | 50 |
-| `search` | string | Filter by name or wallet address | — |
+| `search` | string | Filter by name or wallet address | none |
 
 **Response:**
 ```json
@@ -323,7 +325,7 @@ Top performers for a given timeframe.
 |:------|:-----|:--------|
 | `timeframe` | number | 1 |
 | `sort` | string | `profit` |
-| `limit` | number (1–100) | 10 |
+| `limit` | number (1-100) | 10 |
 
 #### `GET /api/stats`
 
@@ -345,8 +347,8 @@ Solana smart money wallets.
 | `order` | string | `asc` or `desc` | `desc` |
 | `page` | number | Page number | 1 |
 | `limit` | number | Max 500 | 50 |
-| `category` | string | `smart_degen`, `kol`, `snipe_bot`, `launchpad_smart`, `fresh_wallet` | — |
-| `search` | string | Search by name, address, or Twitter | — |
+| `category` | string | `smart_degen`, `kol`, `snipe_bot`, `launchpad_smart`, `fresh_wallet` | none |
+| `search` | string | Search by name, address, or Twitter | none |
 
 #### `GET /api/gmgn/bsc`
 

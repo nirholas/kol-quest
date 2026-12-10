@@ -8,7 +8,7 @@ KolQuest is a multi-layer system that scrapes crypto wallet data from external s
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐     ┌──────────────────┐
 │  DATA SOURCES   │     │    INGESTION     │     │    STORAGE      │     │   APPLICATION    │
 │                 │     │                  │     │                 │     │                  │
-│  KolScan.io     │────>│  scrape.js       │────>│  JSON files     │────>│  Next.js 14      │
+│  KolScan.io     │────>│  scrape.js       │────>│  JSON files     │────>│  Next.js 16      │
 │  GMGN API       │────>│  scrape-axiom.js │     │  (leaderboard,  │     │  (React 18, TS)  │
 │  X / Twitter    │────>│  scrape-x.js     │     │   wallets, X)   │     │                  │
 │                 │     │                  │     │                 │     │  Leaderboards    │
@@ -49,7 +49,7 @@ KolQuest is a multi-layer system that scrapes crypto wallet data from external s
 
 The All Solana view merges KolScan and GMGN data:
 - Both sources are converted to a `UnifiedWallet` format
-- Deduplicated by wallet address — GMGN data takes priority (richer fields)
+- Deduplicated by wallet address, GMGN data takes priority (richer fields)
 - Wallets found in both sources get a `kolscan` tag appended
 - X profile avatars fill in missing avatars
 
@@ -116,10 +116,10 @@ kol-quest/
 ## Key Design Decisions
 
 ### JSON-first data loading
-Leaderboard and wallet data are served from JSON files rather than the database. This keeps the data pipeline simple — scrapers write files, the app reads files. The database is reserved for user-generated data (submissions, watchlists, trades).
+Leaderboard and wallet data are served from JSON files rather than the database. This keeps the data pipeline simple, scrapers write files, the app reads files. The database is reserved for user-generated data (submissions, watchlists, trades).
 
 ### Fallback to GitHub
-If local JSON files are missing, `lib/data.ts` fetches from GitHub raw URLs. This means the app works even without running scrapers locally — it just uses the last committed data.
+If local JSON files are missing, `lib/data.ts` fetches from GitHub raw URLs. This means the app works even without running scrapers locally, it just uses the last committed data.
 
 ### Unified wallet type
 KolScan and GMGN have different schemas. The `UnifiedWallet` type normalizes both into a common shape for the All Solana leaderboard, enabling sorting and filtering across sources.
@@ -129,8 +129,8 @@ X profile data and GMGN data are cached in memory after first load. The Bun API 
 
 ### Better-Auth with custom plugins
 Authentication uses Better-Auth with three custom plugins stacked together:
-- `username()` — username/password auth
-- `siwe()` — Ethereum wallet signing (EIP-191)
-- `solanaWallet()` — custom plugin for Solana ed25519 signing
+- `username()`: username/password auth
+- `siwe()`: Ethereum wallet signing (EIP-191)
+- `solanaWallet()`: custom plugin for Solana ed25519 signing
 
 All three create the same session/user records, so the rest of the app doesn't care how the user authenticated.

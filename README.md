@@ -1,9 +1,13 @@
 <div align="center"> 
 
-<img src="assets/hero-banner.svg" alt="KolQuest — Smart Wallet Intelligence" width="100%"/>
+<img src="assets/hero-banner.svg" alt="KolQuest: Smart Wallet Intelligence" width="100%"/>
 
 <br/>
 <br/>
+
+# KolQuest
+
+**KolQuest is a KOL leaderboard and smart money wallet tracker for Solana and BSC.** It collects the KolScan leaderboard and GMGN smart money wallets and serves them through a web app, a REST API and an MCP server that AI assistants can query.
 
 Track the best traders. Monitor smart money moves in real time. Discover new tokens before they run.
 
@@ -16,6 +20,30 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
 
 </div>
+
+<br/>
+
+<img src="assets/divider.svg" width="100%" />
+
+<br/>
+
+## Quick Start
+
+The scraped KolScan leaderboard ships in the repository (`output/kolscan-leaderboard.json`), so the standalone REST API works straight after cloning. You need [Bun](https://bun.sh) for it.
+
+```bash
+git clone https://github.com/nirholas/kol-quest.git
+cd kol-quest
+npm install
+bun api/index.ts     # REST API on http://localhost:3002
+```
+
+```bash
+curl "http://localhost:3002/api/top?timeframe=7&limit=5"
+curl "http://localhost:3002/api/leaderboard?timeframe=1&sort=winrate&limit=10"
+```
+
+To run the full web app (PostgreSQL required) or the MCP server for AI assistants, see [Getting Started](#getting-started) and [MCP Server](#mcp-server-ai-integration). The hosted version is at [kol.quest](https://kol.quest).
 
 <br/>
 
@@ -38,7 +66,7 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 
 <img src="assets/features-realtime.svg" alt="Real-Time Tracking" width="100%"/>
 
-**Live trade feeds** from smart money wallets as they happen. Token discovery, wallet monitoring, buy/sell streams with P&L — three real-time views for different tracking styles.
+**Live trade feeds** from smart money wallets as they happen. Token discovery, wallet monitoring, buy/sell streams with P&L: three real-time views for different tracking styles.
 
 </td>
 </tr>
@@ -54,7 +82,7 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 
 <img src="assets/features-auth.svg" alt="Multi-Chain Auth" width="100%"/>
 
-**Sign in with your wallet.** Solana (ed25519), Ethereum (EIP-191/SIWE), or traditional email — all powered by Better-Auth with role-based access control.
+**Sign in with your wallet.** Solana (ed25519), Ethereum (EIP-191/SIWE), or traditional email, all powered by Better-Auth with role-based access control.
 
 </td>
 </tr>
@@ -76,7 +104,7 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐     ┌──────────────────┐
 │  DATA SOURCES   │     │    INGESTION     │     │    STORAGE      │     │   APPLICATION    │
 │                 │     │                  │     │                 │     │                  │
-│  KolScan.io     │────>│  scrape.js       │────>│  JSON files     │────>│  Next.js 14      │
+│  KolScan.io     │────>│  scrape.js       │────>│  JSON files     │────>│  Next.js 16      │
 │  GMGN API       │────>│  scrape-axiom.js │     │  (leaderboard,  │     │  (React 18, TS)  │
 │  X / Twitter    │────>│  scrape-x.js     │     │   wallets, X)   │     │                  │
 │                 │     │                  │     │                 │     │  Leaderboards    │
@@ -99,11 +127,11 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 
 ### Data Flow
 
-**Static Data (JSON files)** — Scrapers run on-demand, writing JSON to disk. The Next.js app reads these files at request time. If local files are missing, it falls back to GitHub raw URLs so the app works without running scrapers.
+**Static Data (JSON files):** Scrapers run on-demand, writing JSON to disk. The Next.js app reads these files at request time. If local files are missing, it falls back to GitHub raw URLs so the app works without running scrapers.
 
-**Dynamic Data (PostgreSQL)** — Trade ingestion writes trade records to the database. User data (accounts, sessions, watchlists, submissions) lives entirely in PostgreSQL via Drizzle ORM.
+**Dynamic Data (PostgreSQL):** Trade ingestion writes trade records to the database. User data (accounts, sessions, watchlists, submissions) lives entirely in PostgreSQL via Drizzle ORM.
 
-**Merge Strategy** — The All Solana view merges KolScan + GMGN data into a unified `UnifiedWallet` format, deduplicated by wallet address with GMGN data taking priority.
+**Merge Strategy:** The All Solana view merges KolScan + GMGN data into a unified `UnifiedWallet` format, deduplicated by wallet address with GMGN data taking priority.
 
 <br/>
 
@@ -121,10 +149,10 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 
 | Layer | Technology |
 |:------|:-----------|
-| **Framework** | Next.js 14, React 18, TypeScript |
+| **Framework** | Next.js 16, React 18, TypeScript |
 | **Styling** | Tailwind CSS, custom dark design system |
 | **Database** | PostgreSQL + Drizzle ORM |
-| **Auth** | Better-Auth — email, Solana, Ethereum |
+| **Auth** | Better-Auth (email, Solana, Ethereum) |
 | **Scraping** | Playwright, xactions (X/Twitter) |
 | **Crypto** | TweetNaCl, bs58, ethers.js |
 | **Data** | KolScan API, GMGN API, X/Twitter |
@@ -141,10 +169,10 @@ Track the best traders. Monitor smart money moves in real time. Discover new tok
 
 ### Prerequisites
 
-- **Node.js 18+**
-- **PostgreSQL** (local or hosted — Neon, Supabase, Railway all work)
-- **Chromium** (for scrapers — installed via Playwright)
-- **Bun** (optional, for the standalone API and MCP servers)
+- **Node.js 20.9+** (required by Next.js 16; Node 22 or 24 LTS recommended)
+- **PostgreSQL** (local or hosted, for the web app)
+- **Chromium** (for scrapers, installed via Playwright)
+- **Bun** (optional, runs the standalone REST API and the MCP server)
 
 ### Install
 
@@ -214,7 +242,7 @@ cp solwallets.json site/data/
 cp bscwallets.json site/data/
 ```
 
-> **Note:** If local files are missing, the app falls back to GitHub raw URLs — so you can skip scraping entirely and use the last committed data.
+> **Note:** If local files are missing, the app falls back to GitHub raw URLs, so you can skip scraping entirely and use the last committed data.
 
 ### Run
 
@@ -248,17 +276,17 @@ KolQuest exposes two API surfaces for programmatic access.
 
 Base URL: your app URL (e.g. `http://localhost:3000`)
 
-#### Trades — `GET /api/trades`
+#### Trades: `GET /api/trades`
 
-Query trade activity with cursor-based pagination. No auth required.
+Query trade activity with cursor-based pagination. On the hosted site at kol.quest every `/api/*` data route is gated by [x402](https://www.x402.org): a request without a signed-in session costs 0.01 USDC on Base and otherwise returns HTTP 402. A self-hosted app can turn the gate off with `X402_ENABLED=false`.
 
 | Param | Type | Description | Default |
 |:------|:-----|:------------|:--------|
 | `chain` | string | `"sol"`, `"bsc"`, or omit for all | all |
-| `wallet` | string | Filter by wallet address | — |
+| `wallet` | string | Filter by wallet address | none |
 | `type` | string | `"buy"` or `"sell"` | all |
-| `limit` | number | 1–200 | 50 |
-| `cursor` | string | ISO timestamp for pagination | — |
+| `limit` | number | 1-200 | 50 |
+| `cursor` | string | ISO timestamp for pagination | none |
 
 ```bash
 # Recent trades
@@ -304,11 +332,11 @@ curl 'http://localhost:3000/api/trades?wallet=CyaE1Vxv...&cursor=2025-01-15T12:3
 
 </details>
 
-#### Submissions — `GET /api/submissions`
+#### Submissions: `GET /api/submissions`
 
-List all approved community wallet submissions. No auth required.
+List all approved community wallet submissions. Same x402 gate as above for requests without a session.
 
-#### Submissions — `POST /api/submissions`
+#### Submissions: `POST /api/submissions`
 
 Submit a new wallet for community review. Auth required, rate limited to 12/hour per user.
 
@@ -316,32 +344,32 @@ Submit a new wallet for community review. Auth required, rate limited to 12/hour
 |:------|:---------|:-----------|
 | `walletAddress` | Yes | Trimmed string |
 | `chain` | Yes | `"solana"` or `"bsc"` |
-| `label` | Yes | 2–80 characters |
+| `label` | Yes | 2-80 characters |
 | `notes` | No | Max 800 characters |
 | `twitter` | No | HTTPS URL |
 | `telegram` | No | HTTPS URL |
 
-#### Watchlist — `GET /api/watchlist`
+#### Watchlist: `GET /api/watchlist`
 
 Get the authenticated user's watchlisted wallets. Auth required.
 
-#### Watchlist — `POST /api/watchlist`
+#### Watchlist: `POST /api/watchlist`
 
 Add a wallet to the watchlist. Auth required.
 
-#### Watchlist — `PATCH /api/watchlist`
+#### Watchlist: `PATCH /api/watchlist`
 
 Update label or group for a watchlisted wallet. Auth required.
 
-#### Watchlist — `DELETE /api/watchlist`
+#### Watchlist: `DELETE /api/watchlist`
 
 Remove a wallet from the watchlist. Auth required.
 
-#### Admin — `GET /api/submissions/pending`
+#### Admin: `GET /api/submissions/pending`
 
 List pending submissions. Admin only.
 
-#### Admin — `POST /api/submissions/[id]/approve` | `POST /api/submissions/[id]/reject`
+#### Admin: `POST /api/submissions/[id]/approve` | `POST /api/submissions/[id]/reject`
 
 Approve or reject a pending submission. Admin only.
 
@@ -357,55 +385,24 @@ bun api/index.ts
 npm run api
 ```
 
-#### `GET /health`
+All endpoints are `GET`, return JSON and have CORS enabled. The port comes from `API_PORT` (default `3002`). `page` is 1-indexed and `limit` is capped at 500 (default 50) on the list endpoints.
 
-Health check returning data counts and server status.
+| Endpoint | Description |
+|:---------|:------------|
+| `GET /health` | Health check with entry counts per source. |
+| `GET /api/leaderboard` | Paginated KolScan leaderboard. Params: `timeframe` (`1`, `7` or `30`), `sort` (`profit`, `wins`, `losses`, `winrate`, `name`), `order`, `page`, `limit`, `search`. |
+| `GET /api/wallets` | All unique KolScan wallet addresses. |
+| `GET /api/wallet/:address` | Stats, per-timeframe rankings and profile links for one KolScan wallet. |
+| `GET /api/top` | Top performers for one timeframe. Params: `timeframe` (default `1`), `sort` (default `profit`), `limit` (1-100, default 10). |
+| `GET /api/stats` | Aggregate statistics across the KolScan data. |
+| `GET /api/export/gmgn` | KolScan wallets in GMGN bulk-import format (`address`, `label`). |
+| `GET /api/gmgn/sol` | GMGN Solana smart money wallets. Params: `category` (`smart_degen`, `kol`, `snipe_bot`, `launchpad_smart`, `fresh_wallet`), `sort` (default `realized_profit_7d`), `order`, `page`, `limit`, `search`. |
+| `GET /api/gmgn/bsc` | GMGN BSC smart money wallets. Same params as `/api/gmgn/sol`. |
+| `GET /api/gmgn/wallet/:address` | Complete GMGN data for one wallet, including PnL breakdowns. |
+| `GET /api/gmgn/categories` | Wallet counts per category. Param: `chain` (`sol` or `bsc`, default `sol`). |
+| `GET /api/gmgn/stats` | Aggregate GMGN statistics with the top performers per chain. |
 
-#### `GET /kolscan/leaderboard`
-
-KolScan KOL leaderboard with sorting, filtering, and search.
-
-| Param | Type | Description | Default |
-|:------|:-----|:------------|:--------|
-| `timeframe` | number | `1` (daily), `7` (weekly), `30` (monthly) | `1` |
-| `sort` | string | `profit`, `wins`, `losses`, `winrate`, `name` | `profit` |
-| `order` | string | `asc` or `desc` | `desc` |
-| `limit` | number | 1–100 | 20 |
-| `search` | string | Search by name or address | — |
-
-#### `GET /kolscan/wallet/:address`
-
-Detailed data for a specific KolScan wallet across all timeframes.
-
-#### `GET /gmgn/wallets`
-
-GMGN smart money wallets for Solana or BSC with category filtering.
-
-| Param | Type | Description | Default |
-|:------|:-----|:------------|:--------|
-| `chain` | string | `sol` or `bsc` | `sol` |
-| `category` | string | `smart_degen`, `kol`, `snipe_bot`, `launchpad_smart`, `fresh_wallet` | — |
-| `sort` | string | `realized_profit_7d`, `realized_profit_1d`, `realized_profit_30d`, `winrate_7d`, `buy_7d` | `realized_profit_7d` |
-| `order` | string | `asc` or `desc` | `desc` |
-| `limit` | number | 1–100 | 20 |
-| `search` | string | Search by name, address, or Twitter | — |
-
-#### `GET /gmgn/wallet/:address`
-
-Complete GMGN data for a specific wallet including PnL breakdowns.
-
-#### `GET /search`
-
-Search across all data sources simultaneously (KolScan + GMGN SOL + GMGN BSC).
-
-| Param | Type | Description | Default |
-|:------|:-----|:------------|:--------|
-| `q` | string | Search term (required) | — |
-| `limit` | number | 1–100 | 20 |
-
-#### `GET /stats`
-
-Aggregate statistics across all data sources — wallet counts, category breakdowns, totals.
+Full parameter and response details are in [docs/api-reference.md](docs/api-reference.md).
 
 <br/>
 
@@ -446,10 +443,10 @@ Add to `~/.config/claude/claude_desktop_config.json`:
 | Tool | Description |
 |:-----|:------------|
 | `kolscan_leaderboard` | Get KolScan KOL leaderboard ranked by profit, win rate, or other metrics. Supports timeframe, sort, order, limit, and search params. |
-| `kolscan_wallet` | Get detailed data for a specific KolScan wallet — total profit, wins, losses, win rate, per-timeframe breakdowns, external links. |
+| `kolscan_wallet` | Get detailed data for a specific KolScan wallet, total profit, wins, losses, win rate, per-timeframe breakdowns, external links. |
 | `gmgn_wallets` | Get GMGN smart money wallets for Solana or BSC. Filter by category (`smart_degen`, `kol`, `snipe_bot`, etc.), sort by profit or win rate. |
-| `gmgn_wallet_detail` | Get complete GMGN data for a specific wallet — chain, category, tags, balance, PnL by timeframe, buy/sell counts, win rates. |
-| `wallet_stats` | Aggregate statistics across all data sources — total wallet counts, category breakdowns, combined totals. |
+| `gmgn_wallet_detail` | Get complete GMGN data for a specific wallet, chain, category, tags, balance, PnL by timeframe, buy/sell counts, win rates. |
+| `wallet_stats` | Aggregate statistics across all data sources, total wallet counts, category breakdowns, combined totals. |
 | `search_wallets` | Search across all data sources simultaneously (KolScan + GMGN SOL + GMGN BSC) by name, address, or Twitter handle. |
 
 ### Example Prompts
@@ -457,7 +454,7 @@ Add to `~/.config/claude/claude_desktop_config.json`:
 With the MCP server connected, you can ask an AI assistant things like:
 
 - *"Who are the top 5 most profitable KOLs today?"*
-- *"Look up wallet CyaE1Vxv... — what's their win rate?"*
+- *"Look up wallet CyaE1Vxv..., what's their win rate?"*
 - *"Show me GMGN smart degen wallets on Solana sorted by 7d profit"*
 - *"Search for any wallets associated with @CryptoWhale on Twitter"*
 - *"Give me overall stats across all data sources"*
@@ -474,11 +471,11 @@ KolQuest supports three sign-in methods via [Better-Auth](https://www.better-aut
 
 | Method | Plugin | How It Works |
 |:-------|:-------|:-------------|
-| **Email / Password** | `username()` | Standard username (3–20 chars) + password (8+ chars) |
+| **Email / Password** | `username()` | Standard username (3-20 chars) + password (8+ chars) |
 | **Solana Wallet** | Custom `solanaWallet()` | ed25519 signature verification via TweetNaCl. Nonce-based challenge-response with 5-minute expiry. |
 | **Ethereum Wallet** | `siwe()` | EIP-191 / SIWE signature verification via ethers.js. MetaMask-compatible. |
 
-All three methods create the same session/user records — the rest of the app doesn't care how the user authenticated.
+All three methods create the same session/user records, the rest of the app doesn't care how the user authenticated.
 
 **Roles:** `user` (default) and `admin`. The first user matching `ADMIN_USERNAME` is auto-promoted.
 
@@ -504,7 +501,7 @@ PostgreSQL with Drizzle ORM. Schema defined in `site/drizzle/db/schema.ts`.
 | `trade` | Trade activity records from smart wallets (buy/sell, PnL, token data) |
 | `watchlist` | User-saved wallet watchlist with custom labels and groups |
 
-All foreign keys cascade on delete — removing a user cleans up all their data.
+All foreign keys cascade on delete, removing a user cleans up all their data.
 
 <br/>
 
@@ -554,14 +551,18 @@ For continuous data, set up polling as a cron job:
 | Route | Description |
 |:------|:------------|
 | `/` | Landing page with stats overview and top wallets from each source |
-| `/leaderboard` | KolScan KOL rankings — sortable, searchable, exportable (CSV/JSON). Daily/Weekly/Monthly tabs |
+| `/leaderboard` | KolScan KOL rankings, sortable, searchable, exportable (CSV/JSON). Daily/Weekly/Monthly tabs |
 | `/top-performers` | KolScan leaderboard pre-sorted by win rate |
 | `/most-profitable` | KolScan leaderboard pre-sorted by profit |
 | `/gmgn-sol` | GMGN Solana smart money wallets with category badges and PnL breakdowns |
-| `/bsc` | GMGN BSC wallets — same layout as Solana |
-| `/all-solana` | Unified leaderboard merging KolScan + GMGN (~1,300+ unique wallets) |
-| `/wallet/[address]` | KolScan wallet detail — stats, rankings, X profile, PnL calendar, sparklines |
-| `/gmgn-wallet/[address]` | GMGN wallet detail — PnL by timeframe, trading stats, distribution chart |
+| `/bsc` | GMGN BSC wallets, same layout as Solana |
+| `/all-solana` | Unified leaderboard merging KolScan and GMGN wallets, deduplicated by address |
+| `/all-wallets` | Every tracked wallet in one view, across KolScan, GMGN categories and Polymarket traders |
+| `/smart-money` | Activity from known smart money wallets: buys, sells and accumulation signals |
+| `/trending` | Trending tokens aggregated from several market data sources, with trending scores |
+| `/polymarket` | Top Polymarket prediction market traders by PnL, volume and win rate |
+| `/wallet/[address]` | KolScan wallet detail, stats, rankings, X profile, PnL calendar, sparklines |
+| `/gmgn-wallet/[address]` | GMGN wallet detail, PnL by timeframe, trading stats, distribution chart |
 | `/community` | Approved community-submitted wallets |
 | `/calendar` | PnL calendar heatmap across all tracked wallets |
 | `/docs` | API Playground, REST API reference, MCP setup guide |
@@ -570,7 +571,7 @@ For continuous data, set up polling as a cron job:
 
 | Route | Description |
 |:------|:------------|
-| `/track` | Real-time token discovery — new tokens being traded by smart wallets |
+| `/track` | Real-time token discovery, new tokens being traded by smart wallets |
 | `/monitor` | Live activity feed from smart money wallets |
 | `/tracker` | Personal wallet watchlist with custom groups |
 | `/feed` | Real-time trade stream with auto-refresh (15s polling, cursor-based infinite scroll) |
@@ -673,15 +674,6 @@ kol-quest/
 
 [kol.quest](https://kol.quest) runs the `site/` app on Google Cloud Run, fronted by the Cloudflare Worker in [`deploy/cloudflare-proxy/`](deploy/cloudflare-proxy/). [docs.kol.quest](https://docs.kol.quest) is the `docs/` folder on Cloudflare Pages. Cloud Scheduler calls `/api/cron/analytics-refresh` every 15 minutes. Redeploy commands, secrets, and rollback steps are in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
 
-### Vercel
-
-1. Connect the GitHub repo
-2. Set the root directory to `site`
-3. Set environment variables in the Vercel dashboard
-4. Deploy
-
-> The scrapers and Bun API/MCP servers run separately — they're not part of the Vercel deployment.
-
 ### Self-Hosted
 
 ```bash
@@ -761,6 +753,35 @@ KOL social profiles, follower data, verification status
 
 <br/>
 
+## FAQ
+
+**What is KolQuest?**
+A KOL (key opinion leader) leaderboard and smart money wallet tracker for Solana and BSC. It combines the KolScan leaderboard and GMGN smart money wallets with trade feeds, wallet watchlists and PnL views, and exposes the data through a web app at [kol.quest](https://kol.quest), a REST API and an MCP server.
+
+**Where does the data come from?**
+KolScan (leaderboard rankings by profit, wins and losses over daily, weekly and monthly timeframes), GMGN (smart money wallets, categories and PnL) and X/Twitter profile metadata. The scrapers are listed under [Scrapers](#scrapers). Wallet names, handles and addresses are scraped third-party content.
+
+**How is the composite score on the site computed?**
+`calcCompositeScore` in `site/lib/leaderboard-aggregator.ts` starts from an average-rank component (60 minus 0.12 per rank position after the first, floored at 0), adds 10 points per verified source (capped at 20), 5 points when a Twitter profile is known, up to 10 points for total PnL (a log scale), and up to 5 points for an average win rate above 50%, then clamps the result to 0-100. It ranks wallets against each other in the aggregated views. It is not investment advice.
+
+**Does it need an API key?**
+The standalone Bun API and the MCP server need no key and read the committed JSON files. The web app needs a PostgreSQL `DATABASE_URL` and an `AUTH_SECRET`. The optional data fetchers read keys such as `HELIUS_API_KEY` and `BIRDEYE_API_KEY` from `.env`, and skip a source when its key is missing (see `.env.example`).
+
+**Is it free? What does the API cost?**
+Browsing [kol.quest](https://kol.quest) is free. On the hosted site, programmatic `/api/*` requests without a signed-in session are charged 0.01 USDC on Base through x402. The standalone Bun API you run yourself has no payment gate. The source code is proprietary and all rights are reserved (see [LICENSE](LICENSE)), so running or redistributing it needs the copyright owner's permission.
+
+**How do I use it from Claude or another AI assistant?**
+Run `bun mcp/index.ts` and register it as an MCP server in your client. The Claude Desktop configuration is in [MCP Server](#mcp-server-ai-integration). The repository also contains a Claude Code plugin under `plugins/kol-quest/`.
+
+**Which node and runtime versions are supported?**
+Node.js 20.9 or newer for the Next.js 16 app, and Bun for the standalone API and the MCP server.
+
+<br/>
+
+<img src="assets/divider.svg" width="100%" />
+
+<br/>
+
 ## Documentation
 
 For deeper dives, see the [docs/](docs/) folder:
@@ -771,7 +792,7 @@ For deeper dives, see the [docs/](docs/) folder:
 | [Architecture](docs/architecture.md) | System design, data flow, project structure, key design decisions |
 | [Authentication](docs/authentication.md) | Email, Solana (ed25519), Ethereum (SIWE) auth flows with sequence diagrams |
 | [Database](docs/database.md) | Complete schema with all columns, types, indexes, and entity relationships |
-| [Deployment](docs/deployment.md) | Production build, Vercel, self-hosted, Docker, cron pipeline |
+| [Deployment](docs/deployment.md) | Production build, self-hosted, Docker, cron pipeline |
 | [Cloud Run + Cloudflare](docs/deploy-cloudflare.md) | How kol.quest and docs.kol.quest are hosted, redeployed, and rolled back |
 | [Features](docs/features.md) | Every page and feature in the app |
 | [MCP Server](docs/mcp-server.md) | Full MCP tool reference with parameters and example conversations |
