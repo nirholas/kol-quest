@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://docs.kol.quest/</loc></url>
+  <url><loc>https://docs.kol.quest/getting-started.md</loc></url>
+  <url><loc>https://docs.kol.quest/architecture.md</loc></url>
+  <url><loc>https://docs.kol.quest/features.md</loc></url>
+  <url><loc>https://docs.kol.quest/api-reference.md</loc></url>
+  <url><loc>https://docs.kol.quest/mcp-server.md</loc></url>
+  <url><loc>https://docs.kol.quest/data-sources.md</loc></url>
+  <url><loc>https://docs.kol.quest/scrapers.md</loc></url>
+  <url><loc>https://docs.kol.quest/trade-ingestion.md</loc></url>
+  <url><loc>https://docs.kol.quest/authentication.md</loc></url>
+  <url><loc>https://docs.kol.quest/database.md</loc></url>
+  <url><loc>https://docs.kol.quest/deployment.md</loc></url>
+  <url><loc>https://docs.kol.quest/deploy-cloudflare.md</loc></url>
+  <url><loc>https://docs.kol.quest/examples.md</loc></url>
+</urlset>

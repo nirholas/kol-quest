@@ -1,0 +1,5 @@
+Contact: https://github.com/nirholas/kol-quest/security/advisories/new
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://docs.kol.quest/.well-known/security.txt
+Policy: https://github.com/nirholas/kol-quest/blob/main/SECURITY.md
