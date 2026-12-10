@@ -1,7 +1,7 @@
 /**
  * Cache key generation utilities
  *
- * Generates deterministic, short cache keys using hashing.
+ * Generates deterministic, short cache keys using SHA-256.
  */
 
 import { createHash } from "crypto";
@@ -20,7 +20,7 @@ export function generateCacheKey(
   const normalizedParams = normalizeParams(params);
 
   const raw = `${source}:${endpoint}:${normalizedParams}`;
-  const hash = createHash("md5").update(raw).digest("hex").slice(0, 12);
+  const hash = createHash("sha256").update(raw).digest("hex").slice(0, 32);
 
   return `cache:${source}:${hash}`;
 }
