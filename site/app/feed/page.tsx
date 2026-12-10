@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
 import FeedClient from "./FeedClient";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Live Trade Feed",
-  description: "Real-time buys and sells from the smartest tracked wallets on Solana & BSC.",
-  openGraph: {
-    title: "Live Trade Feed | KolQuest",
-    description: "Real-time buys and sells from the smartest tracked wallets on Solana & BSC.",
-  },
-};
+  description:
+    "Real-time buys and sells from the smartest tracked wallets on Solana & BSC.",
+  path: "/feed",
+});
 
 export default function FeedPage() {
   return (

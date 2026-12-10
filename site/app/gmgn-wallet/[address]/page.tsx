@@ -4,6 +4,7 @@ import ProfileActions from "@/app/components/ProfileActions";
 import ReportButton from "@/app/components/ReportButton";
 import { HeaderImg } from "@/app/components/FallbackImg";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const [sol, bsc] = await Promise.all([getSolGmgnData(), getBscGmgnData()]);
@@ -16,12 +17,8 @@ export async function generateMetadata({ params: rawParams }: { params: Promise<
   const w = [...sol, ...bsc].find((e) => e.wallet_address === address);
   const name = w?.name || address.slice(0, 8);
   const title = `${name} Wallet`;
-  const description = `GMGN smart money profile for ${name} — realized profit, win rate, and token trades.`;
-  return {
-    title,
-    description,
-    openGraph: { title: `${title} | KolQuest`, description },
-  };
+  const description = `GMGN smart money profile for ${name}: realized profit, win rate, and token trades.`;
+  return pageMetadata({ title, description, path: `/gmgn-wallet/${encodeURIComponent(address)}` });
 }
 
 export default async function GmgnWalletPage({ params: rawParams }: { params: Promise<{ address: string }> }) {

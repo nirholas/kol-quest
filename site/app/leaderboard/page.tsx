@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import EnhancedLeaderboardClient from "./EnhancedLeaderboardClient";
 import { getLeaderboard } from "@/lib/leaderboard-aggregator";
 import type { LeaderboardChain, LeaderboardQuery } from "@/lib/types";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata = {
-  title: "Leaderboard | KolQuest",
+export const metadata = pageMetadata({
+  title: "Leaderboard",
   description:
-    "Multi-source KOL wallet leaderboard — ranked by composite score across KolScan and GMGN",
-};
+    "Multi-source KOL wallet leaderboard, ranked by composite score across KolScan and GMGN.",
+  path: "/leaderboard",
+});
 
 export default async function LeaderboardPage({
   searchParams,

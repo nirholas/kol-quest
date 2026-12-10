@@ -1,17 +1,15 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import WalletFilter from "./components/WalletFilter";
 import LiveFeed from "./components/LiveFeed";
 import AccumulationBoard from "./components/AccumulationBoard";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Smart Money Tracker",
-  description: "Real-time activity from known smart money wallets — buys, sells, and accumulation signals.",
-  openGraph: {
-    title: "Smart Money Tracker | KolQuest",
-    description: "Real-time activity from known smart money wallets — buys, sells, and accumulation signals.",
-  },
-};
+  description:
+    "Real-time activity from known smart money wallets: buys, sells, and accumulation signals.",
+  path: "/smart-money",
+});
 
 export default function SmartMoneyPage() {
   return (

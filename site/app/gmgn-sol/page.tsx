@@ -1,13 +1,16 @@
 import { getSolGmgnData } from "@/lib/data";
 import type { UnifiedWallet } from "@/lib/types";
 import UnifiedTable from "@/app/components/UnifiedTable";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  title: "GMGN Solana Wallets | KolQuest",
-  description: "Smart money wallets scraped from GMGN — smart degens, KOLs, snipers, and more",
-};
+export const metadata = pageMetadata({
+  title: "GMGN Solana Wallets",
+  description:
+    "Smart money wallets scraped from GMGN: smart degens, KOLs, snipers, and more.",
+  path: "/gmgn-sol",
+});
 
 export default async function GmgnSolPage() {
   const gmgnData = await getSolGmgnData();

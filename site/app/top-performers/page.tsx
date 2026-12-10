@@ -1,13 +1,15 @@
 import LeaderboardClient from "../leaderboard/LeaderboardClient";
 import { getDataWithAvatars } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  title: "Top Performers | KolQuest — Highest Win Rate KOLs",
+export const metadata = pageMetadata({
+  title: "Top Performers: Highest Win Rate KOLs",
   description:
-    "Solana KOLs ranked by win rate — find the most consistent traders.",
-};
+    "Solana KOLs ranked by win rate. Find the most consistent traders.",
+  path: "/top-performers",
+});
 
 export default async function TopPerformersPage() {
   const data = await getDataWithAvatars();

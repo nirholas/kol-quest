@@ -1,12 +1,15 @@
 import { getEnrichedSolanaWallets } from "@/lib/data";
 import EnrichedSolanaTable from "@/app/components/EnrichedSolanaTable";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  title: "All Solana Wallets | KolQuest",
-  description: "Combined Solana wallet intelligence — KolScan + GMGN smart money wallets enriched with Helius, Birdeye & Dune",
-};
+export const metadata = pageMetadata({
+  title: "All Solana Wallets",
+  description:
+    "Combined Solana wallet intelligence: KolScan + GMGN smart money wallets enriched with Helius, Birdeye & Dune.",
+  path: "/all-solana",
+});
 
 export default async function AllSolanaPage() {
   const data = await getEnrichedSolanaWallets();

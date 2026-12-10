@@ -5,6 +5,7 @@ import GmgnDashboard from "@/app/components/GmgnDashboard";
 import { HeaderImg } from "@/app/components/FallbackImg";
 import { getWalletDetail } from "@/lib/wallet-detail";
 import { truncateAddr, formatUsd } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -46,11 +47,7 @@ export async function generateMetadata({ params: rawParams }: { params: Promise<
   const name = detail.wallet?.name || truncateAddr(detail.address);
   const title = `${name} Wallet`;
   const description = `Wallet profile for ${name}. Unified Solana and EVM wallet details, performance, and recent activity.`;
-  return {
-    title,
-    description,
-    openGraph: { title: `${title} | KolQuest`, description },
-  };
+  return pageMetadata({ title, description, path: `/wallet/${encodeURIComponent(paramAddress)}` });
 }
 
 export default async function WalletPage({ params: rawParams }: { params: Promise<{ address: string }> }) {

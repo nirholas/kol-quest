@@ -3,6 +3,7 @@ import { db } from "@/drizzle/db";
 import { walletSubmission } from "@/drizzle/db/schema";
 import { getAllSolanaWallets, getBscWallets } from "@/lib/data";
 import CommunityClient from "./CommunityClient";
+import { pageMetadata } from "@/lib/seo";
 
 type WalletSubmission = InferSelectModel<typeof walletSubmission>;
 
@@ -15,10 +16,12 @@ export type CommunityWallet = {
   source: "community" | "kolscan" | "gmgn";
 };
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Community Wallets",
-  description: "Community-submitted wallets vetted by the KolQuest community — discover new alpha from crowd-sourced wallet intelligence.",
-};
+  description:
+    "Community-submitted wallets vetted by the KolQuest community. Discover new wallets from crowd-sourced wallet intelligence.",
+  path: "/community",
+});
 
 export default async function CommunityPage() {
   // Load community submissions from DB

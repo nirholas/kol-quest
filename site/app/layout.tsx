@@ -30,8 +30,9 @@ export const metadata: Metadata = {
     "sniper wallets",
   ],
   robots: { index: true, follow: true },
+  // "./" resolves against each page's own pathname, so every route is canonical to itself.
   alternates: {
-    canonical: "/",
+    canonical: "./",
   },
   openGraph: {
     type: "website",
@@ -110,7 +111,7 @@ function SiteFooter() {
             <Link href="/bsc" className="hover:text-zinc-400 transition-colors">BSC</Link>
             <Link href="/docs" className="hover:text-zinc-400 transition-colors">Docs</Link>
             <Link href="/feedback" className="hover:text-zinc-400 transition-colors">Feedback</Link>
-            <a href="https://github.com/nirholas/scrape-kolscan-wallets" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-400 transition-colors">GitHub</a>
+            <a href="https://github.com/nirholas/kol-quest" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-400 transition-colors">GitHub</a>
           </div>
         </div>
         <p className="text-[11px] text-zinc-800 font-mono">© {year} KolQuest</p>

@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TokenPageClient from "./TokenPageClient";
 import { getAllSolanaWallets, getBscWallets } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ chain: string; address: string }>;
@@ -9,10 +10,11 @@ interface Props {
 
 export async function generateMetadata({ params: rawParams }: Props): Promise<Metadata> {
   const { chain, address } = await rawParams;
-  return {
-    title: `Token ${address.slice(0, 8)}… | KOL Quest`,
+  return pageMetadata({
+    title: `Token ${address.slice(0, 8)}…`,
     description: `KOL activity and price data for ${address} on ${chain === "sol" ? "Solana" : "BSC"}`,
-  };
+    path: `/token/${encodeURIComponent(chain)}/${encodeURIComponent(address)}`,
+  });
 }
 
 export default async function TokenPage({ params: rawParams }: Props) {

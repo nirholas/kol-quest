@@ -1,13 +1,15 @@
 import { getAllWallets } from "@/lib/data";
 import UnifiedTable from "@/app/components/UnifiedTable";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export const metadata = {
-  title: "All Wallets | KolQuest",
+export const metadata = pageMetadata({
+  title: "All Wallets",
   description:
-    "Every tracked smart money wallet in one view — KolScan KOLs, GMGN smart degens, snipers, fresh wallets, top devs, KOLs, plus Polymarket prediction traders across all chains.",
-};
+    "Every tracked smart money wallet in one view: KolScan KOLs, GMGN smart degens, snipers, fresh wallets, top devs, KOLs, plus Polymarket prediction traders across all chains.",
+  path: "/all-wallets",
+});
 
 export default async function AllWalletsPage() {
   const data = await getAllWallets();

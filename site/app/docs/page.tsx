@@ -2,12 +2,14 @@ import Link from "next/link";
 import ApiPlayground from "./ApiPlayground";
 import CodeBlock, { CodeTabs } from "./components/CodeBlock";
 import EndpointDoc from "./components/EndpointDoc";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Docs | KolQuest — API, MCP & Technical Writeup",
+export const metadata = pageMetadata({
+  title: "Docs: API, MCP and Technical Writeup",
   description:
-    "KolQuest documentation — REST API reference, MCP server setup, and technical writeup on reverse-engineering KolScan.",
-};
+    "KolQuest documentation: REST API reference, MCP server setup, and technical writeup on reverse-engineering KolScan.",
+  path: "/docs",
+});
 
 /* ── Shared Components ─────────────────────────────── */
 

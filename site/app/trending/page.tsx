@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import TrendingClient from "./TrendingClient";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Trending Tokens — Multi-Source Aggregation",
+export const metadata = pageMetadata({
+  title: "Trending Tokens",
   description:
-    "Discover the hottest trending tokens across DexScreener, GeckoTerminal, CoinGecko, Birdeye, GMGN, and Jupiter. Real-time aggregation with trending scores.",
-  openGraph: {
-    title: "Trending Tokens | KolQuest",
-    description:
-      "Real-time aggregation of trending tokens from 6+ data sources. Filter by chain, category, and liquidity.",
-  },
-};
+    "Trending tokens aggregated across DexScreener, GeckoTerminal, CoinGecko, Birdeye, GMGN, and Jupiter, with trending scores.",
+  path: "/trending",
+});
 
 export default function TrendingPage() {
   return (
