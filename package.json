@@ -2,7 +2,7 @@
   "name": "kolscan-scraper",
   "version": "1.0.0",
   "type": "module",
-  "description": "Scrape all KOL wallet data from kolscan.io leaderboard + GMGN smart money",
+  "description": "KOL leaderboard and smart money wallet tracker for Solana and BSC: KolScan and GMGN scrapers, a Next.js app, a REST API and an MCP server.",
   "main": "scrape.js",
   "repository": {
     "type": "git",
@@ -47,7 +47,10 @@
     "leaderboard",
     "crypto",
     "smart-money",
-    "mcp"
+    "mcp",
+    "mcp-server",
+    "wallet-tracker",
+    "nextjs"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {

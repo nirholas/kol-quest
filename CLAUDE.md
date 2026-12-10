@@ -1,11 +1,11 @@
-# CLAUDE.md — KolQuest Agent Guide
+# CLAUDE.md: KolQuest Agent Guide
 
 ## Terminal Management
 
 - **Always use background terminals** (`isBackground: true`) for every command so a terminal ID is returned
-- **Always kill the terminal** after the command completes, whether it succeeds or fails — never leave terminals open
-- Do not reuse foreground shell sessions — stale sessions block future terminal operations in Codespaces
-- In GitHub Codespaces, agent-spawned terminals may be hidden — they still work. Do not assume a terminal is broken if you cannot see it
+- **Always kill the terminal** after the command completes, whether it succeeds or fails, never leave terminals open
+- Do not reuse foreground shell sessions, stale sessions block future terminal operations in Codespaces
+- In GitHub Codespaces, agent-spawned terminals may be hidden, they still work. Do not assume a terminal is broken if you cannot see it
 - If a terminal appears unresponsive, kill it and create a new one rather than retrying in the same terminal
 
 ---
@@ -20,7 +20,7 @@ kol-quest/
 ├── fetchers/                        # On-demand wallet data fetchers (multi-source)
 ├── output/                          # Raw scraper output (JSON)
 ├── docs/                            # Full documentation
-└── site/                            # Next.js 14 web application
+└── site/                            # Next.js 16 web application
     ├── app/                         # App router pages and API routes
     ├── data/                        # JSON data files consumed by the app
     ├── drizzle/db/schema.ts         # PostgreSQL schema (Drizzle ORM)
@@ -30,8 +30,8 @@ kol-quest/
 ```
 
 **Two package.json roots:**
-- Root (`/`) — scrapers, Bun API, MCP server
-- `site/` — Next.js application
+- Root (`/`): scrapers, Bun API, MCP server
+- `site/`: Next.js application
 
 ---
 
@@ -84,7 +84,7 @@ npm run mcp               # MCP stdio server for AI assistants
 
 ## Tech Stack
 
-- **Frontend/API:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS
+- **Frontend/API:** Next.js 16 (App Router), React 18, TypeScript, Tailwind CSS
 - **Database:** PostgreSQL + Drizzle ORM
 - **Auth:** Better-Auth (Solana ed25519, Ethereum EIP-191/SIWE, email/password)
 - **Rate limiting:** Upstash Redis + `@upstash/ratelimit`
@@ -99,24 +99,24 @@ npm run mcp               # MCP stdio server for AI assistants
 Read from `site/data/` by `site/lib/data.ts`. Falls back to GitHub raw URLs if local files are missing.
 
 Key files:
-- `site/data/kolscan-leaderboard.json` — KolScan KOL rankings
-- `site/data/solwallets.json` — GMGN Solana wallets
-- `site/data/bscwallets.json` — GMGN BSC wallets
-- `site/data/x-profiles.json` — X/Twitter profile metadata
+- `site/data/kolscan-leaderboard.json`: KolScan KOL rankings
+- `site/data/solwallets.json`: GMGN Solana wallets
+- `site/data/bscwallets.json`: GMGN BSC wallets
+- `site/data/x-profiles.json`: X/Twitter profile metadata
 
 ### Dynamic data (PostgreSQL tables)
 Defined in `site/drizzle/db/schema.ts`:
-- `trade` — ingested on-chain/GMGN trade records
-- `wallet_submission` — community-submitted wallets
-- `wallet_vouch` — user vouches for submissions
-- `wallet_address` — approved wallet addresses
-- `watchlist` — user watchlist entries
-- `user`, `session`, `account`, `verification` — Better-Auth tables
+- `trade`: ingested on-chain/GMGN trade records
+- `wallet_submission`: community-submitted wallets
+- `wallet_vouch`: user vouches for submissions
+- `wallet_address`: approved wallet addresses
+- `watchlist`: user watchlist entries
+- `user`, `session`, `account`, `verification`: Better-Auth tables
 
 ### Core TypeScript types (`site/lib/types.ts`)
-- `KolEntry` — KolScan leaderboard entry
-- `GmgnWallet` — GMGN normalized wallet (Solana or BSC)
-- `UnifiedWallet` — merged view used by the All Solana page
+- `KolEntry`: KolScan leaderboard entry
+- `GmgnWallet`: GMGN normalized wallet (Solana or BSC)
+- `UnifiedWallet`: merged view used by the All Solana page
 
 ---
 
@@ -141,7 +141,7 @@ All API routes validate input at the boundary using Zod. Rate limiting is applie
 Three providers: `"credential"` (email/password), `"solana-wallet"` (ed25519 sign), `"siwe"` (Ethereum SIWE). Roles: `"user"` and `"admin"`. Admin role can be seeded via `ADMIN_USERNAME` env var.
 
 ### Origin assertion
-`site/lib/assert-origin.ts` — call at the top of API routes that mutate data to reject cross-origin requests.
+`site/lib/assert-origin.ts`: call at the top of API routes that mutate data to reject cross-origin requests.
 
 ---
 
@@ -166,7 +166,7 @@ Three providers: `"credential"` (email/password), `"solana-wallet"` (ed25519 sig
 ### No lazy shortcuts
 - **Read before editing.** Always read enough context to understand functions, types, and call sites before making changes.
 - **Complete implementations.** No placeholder code, no `// TODO: implement later`, no stubbed returns. Finish the work.
-- **Type safety.** Use TypeScript strictly — no `any` unless absolutely necessary and documented. Infer types where possible; define explicit interfaces for API boundaries.
+- **Type safety.** Use TypeScript strictly, no `any` unless absolutely necessary and documented. Infer types where possible; define explicit interfaces for API boundaries.
 - **Error handling.** Catch errors explicitly. API routes return proper HTTP status codes with meaningful messages. Never swallow errors silently.
 - **Validation at boundaries.** All user input is validated with Zod schemas at API route entry points. Never trust client data.
 
@@ -183,7 +183,7 @@ Three providers: `"credential"` (email/password), `"solana-wallet"` (ed25519 sig
 
 ### Git hygiene
 - Write clear commit messages: imperative mood, concise, describe the "what" not the "how".
-- Keep commits atomic — one logical change per commit.
+- Keep commits atomic, one logical change per commit.
 
 ---
 
@@ -201,7 +201,7 @@ Three providers: `"credential"` (email/password), `"solana-wallet"` (ed25519 sig
 1. Create `site/app/{route}/page.tsx`
 2. Use async server components for data fetching
 3. Import shared components from `site/app/components/`
-4. Use Tailwind for styling — match existing design tokens
+4. Use Tailwind for styling, match existing design tokens
 
 ### Working with wallet data
 1. Static data: use functions from `site/lib/data.ts` (`getData()`, `getGmgnSolData()`, etc.)
@@ -230,12 +230,12 @@ Three providers: `"credential"` (email/password), `"solana-wallet"` (ed25519 sig
 ## Docs
 
 Full documentation lives in `docs/`:
-- `docs/architecture.md` — system design and data flow
-- `docs/database.md` — table schemas and Drizzle usage
-- `docs/api-reference.md` — REST API endpoints
-- `docs/authentication.md` — auth flow and providers
-- `docs/trade-ingestion.md` — trade import and polling
-- `docs/data-sources.md` — fetcher roadmap and external API status
-- `docs/scrapers.md` — scraper details
-- `docs/mcp-server.md` — MCP server tools
-- `docs/deployment.md` — Vercel + environment setup
+- `docs/architecture.md`: system design and data flow
+- `docs/database.md`: table schemas and Drizzle usage
+- `docs/api-reference.md`: REST API endpoints
+- `docs/authentication.md`: auth flow and providers
+- `docs/trade-ingestion.md`: trade import and polling
+- `docs/data-sources.md`: fetcher roadmap and external API status
+- `docs/scrapers.md`: scraper details
+- `docs/mcp-server.md`: MCP server tools
+- `docs/deployment.md`: Vercel + environment setup
