@@ -130,7 +130,6 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#0a0a0b" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-icon.svg" />
       </head>
       <body>
         <Nav />
