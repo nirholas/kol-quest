@@ -3,6 +3,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentProxyFromHTTPServer, x402HTTPResourceServer, x402ResourceServer } from "@x402/next";
+import { publicOrigin, publicRequestUrl } from "@/lib/public-url";
 import { X402_ENABLED, X402_FACILITATOR_URL, X402_NETWORK, X402_ROUTES, isX402GatedRoute } from "@/lib/x402";
 // X402_ROUTES uses a single "/api/*" wildcard — all new API routes are gated automatically.
 
@@ -57,7 +58,7 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/submit") || pathname.startsWith("/admin") || pathname.startsWith("/monitor")) {
     const sessionCookie = getSessionCookie(request);
     if (!sessionCookie) {
-      const url = new URL("/auth", request.url);
+      const url = new URL("/auth", publicOrigin(request.headers));
       url.searchParams.set("redirect", pathname);
       return NextResponse.redirect(url);
     }
@@ -70,15 +71,18 @@ export async function middleware(request: NextRequest) {
   if (x402 && isX402GatedRoute(pathname)) {
     const sessionCookie = getSessionCookie(request);
     const requestOrigin = request.headers.get("origin");
-    const appOrigin =
-      process.env.NEXT_PUBLIC_URL ||
-      process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
-      `${request.nextUrl.protocol}//${request.nextUrl.host}`;
+    const appOrigin = publicOrigin(request.headers);
     const isSameOrigin =
       requestOrigin !== null && requestOrigin === appOrigin;
     if (!sessionCookie && !isSameOrigin && x402Server) {
       if (!(await ensureFacilitator(x402Server))) return facilitatorUnavailable();
-      return x402(request);
+      // request.url holds the container's own host (https://localhost:8080) behind Cloud Run; the
+      // x402 SDK copies it into the payment requirement's `resource`, so hand it the public URL.
+      const publicRequest = new NextRequest(publicRequestUrl(request.url, request.headers), {
+        method: request.method,
+        headers: request.headers,
+      });
+      return x402(publicRequest);
     }
   }
 
