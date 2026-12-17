@@ -11,7 +11,7 @@
 
 Track the best traders. Monitor smart money moves in real time. Discover new tokens before they run.
 
-**Live:** [kol.quest](https://kol.quest) · **Docs:** [docs.kol.quest](https://docs.kol.quest)
+**Live:** [kol.quest](https://kol.quest) · **kol.quest:** [kol.quest](https://kol.quest) · **Docs:** [docs.kol.quest](https://docs.kol.quest)
 
 <br/>
 
