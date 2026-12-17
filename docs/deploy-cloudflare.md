@@ -1,5 +1,7 @@
 # Deploying kol.quest
 
+> **Current host (since 2026-12-17):** the app runs on Render from [`render.yaml`](../render.yaml) and [`site/Dockerfile`](../site/Dockerfile), at `https://kol-quest.onrender.com`. The proxy Worker's `ORIGIN` must point there. The Cloud Run and Cloud Scheduler sections below describe the previous host and no longer apply. Without `DATABASE_URL`, only the public pages work; run `site/scripts/auth-columns.sql` on an existing database before connecting it.
+
 | Hostname | What it serves | Host |
 |----------|----------------|------|
 | `kol.quest`, `www.kol.quest` | Next.js app in `site/` (UI, `/api/*`, auth) | Cloud Run service `kol-quest` (project `aerial-vehicle-466722-p5`, region `us-central1`) behind the Cloudflare Worker `kol-quest-proxy` |
