@@ -19,6 +19,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # site/ uses the Tailwind 3 config and PostCSS plugin. Version 4 needs a
+      # manual migration, and the bump on its own breaks `next build`.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-patch:
         update-types:

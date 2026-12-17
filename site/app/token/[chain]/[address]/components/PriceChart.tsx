@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { createChart, IChartApi, ISeriesApi, CandlestickData, HistogramData, CrosshairMode, UTCTimestamp } from "lightweight-charts";
+import { createChart, CandlestickSeries, HistogramSeries, IChartApi, ISeriesApi, CandlestickData, HistogramData, CrosshairMode, UTCTimestamp } from "lightweight-charts";
 
 type Resolution = "5m" | "15m" | "1H" | "4H" | "1D";
 
@@ -60,7 +60,7 @@ export default function PriceChart({
       },
     });
 
-    candleSeries.current = chart.current.addCandlestickSeries({
+    candleSeries.current = chart.current.addSeries(CandlestickSeries, {
       upColor: "#22c55e",
       downColor: "#ef4444",
       borderUpColor: "#22c55e",
@@ -69,7 +69,7 @@ export default function PriceChart({
       wickDownColor: "#ef4444",
     });
 
-    volumeSeries.current = chart.current.addHistogramSeries({
+    volumeSeries.current = chart.current.addSeries(HistogramSeries, {
       priceFormat: { type: "volume" },
       priceScaleId: "volume",
       color: "#4f46e5",
