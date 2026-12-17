@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { desc, eq, and, sql } from "drizzle-orm";
-import { db } from "@/drizzle/db";
+import { db, isDatabaseConfigured } from "@/drizzle/db";
 import { trade } from "@/drizzle/db/schema";
 
 export async function GET(req: NextRequest) {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({ trades: [], nextCursor: null }, { headers: { "Cache-Control": "no-store" } });
+  }
+
   const { searchParams } = req.nextUrl;
   const chain = searchParams.get("chain"); // "sol" | "bsc" | null=all
   const wallet = searchParams.get("wallet");

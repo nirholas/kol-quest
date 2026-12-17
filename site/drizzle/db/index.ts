@@ -2,6 +2,11 @@ import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
 
+/** False when the site runs without a database: public pages only, no accounts or trade history. */
+export function isDatabaseConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
+
 let _db: NodePgDatabase<typeof schema> | undefined;
 
 function getDb(): NodePgDatabase<typeof schema> {

@@ -8,6 +8,32 @@ const SOL_DATA_URL =
 const BSC_DATA_URL =
   "https://raw.githubusercontent.com/nirholas/scrape-kolscan-wallets/main/bscwallets.json";
 
+// --- Avatars ---
+/** Names of the usable files in public/avatars, or null where there is no filesystem. */
+async function listLocalAvatars(): Promise<Set<string> | null> {
+  try {
+    const fs = await import("fs");
+    const path = await import("path");
+    const dir = path.join(process.cwd(), "public", "avatars");
+    return new Set(fs.readdirSync(dir).filter((file) => fs.statSync(path.join(dir, file)).size > 0));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Clears avatars that point at a missing or empty file in public/avatars, so pages show the
+ * initial instead of a broken image. Remote URLs are left alone.
+ */
+async function dropMissingAvatars<T extends { avatar?: string | null }>(items: T[]): Promise<T[]> {
+  const files = await listLocalAvatars();
+  if (!files) return items;
+  for (const item of items) {
+    if (item.avatar?.startsWith("/avatars/") && !files.has(item.avatar.slice("/avatars/".length))) item.avatar = null;
+  }
+  return items;
+}
+
 // --- KolScan Data ---
 async function _getData(): Promise<KolEntry[]> {
   try {
@@ -199,7 +225,7 @@ async function loadGmgnFile(localName: string, remoteUrl: string, chain: "sol" |
       const filePath = path.join(dir, localName);
       if (fs.existsSync(filePath)) {
         const raw = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-        return parseGmgnRaw(raw, chain);
+        return dropMissingAvatars(parseGmgnRaw(raw, chain));
       }
     }
   } catch {
@@ -209,7 +235,7 @@ async function loadGmgnFile(localName: string, remoteUrl: string, chain: "sol" |
     const res = await fetch(remoteUrl);
     if (res.ok) {
       const raw = await res.json();
-      return parseGmgnRaw(raw, chain);
+      return dropMissingAvatars(parseGmgnRaw(raw, chain));
     }
   } catch {
     // fetch failed
@@ -388,7 +414,9 @@ export const getXProfiles = unstable_cache(
       const path = await import("path");
       const filePath = path.join(process.cwd(), "data", "x-profiles.json");
       if (fs.existsSync(filePath)) {
-        return JSON.parse(fs.readFileSync(filePath, "utf-8"));
+        const profiles: Record<string, XProfile> = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+        await dropMissingAvatars(Object.values(profiles));
+        return profiles;
       }
     } catch {
       // fs not available

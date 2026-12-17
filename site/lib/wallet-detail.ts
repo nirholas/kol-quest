@@ -1,5 +1,5 @@
 import { desc, sql } from "drizzle-orm";
-import { db } from "@/drizzle/db";
+import { db, isDatabaseConfigured } from "@/drizzle/db";
 import { trade, walletSubmission, walletVouch } from "@/drizzle/db/schema";
 import { getAllSolanaWallets, getBscWallets, getXProfile, getXProfiles, getSolGmgnData, getBscGmgnData } from "@/lib/data";
 import type { UnifiedWallet, GmgnWallet } from "@/lib/types";
@@ -97,26 +97,7 @@ function buildSubmissionWhere(address: string) {
   return sql`lower(${walletSubmission.walletAddress}) = lower(${address})`;
 }
 
-export async function getWalletDetail(addressRaw: string): Promise<WalletDetailResult> {
-  const address = normalizeAddress(addressRaw.trim());
-  const inferredChain = inferChainFromAddress(address);
-
-  const [sol, bsc, xProfiles, solGmgn, bscGmgn] = await Promise.all([
-    getAllSolanaWallets(),
-    getBscWallets(),
-    getXProfiles(),
-    getSolGmgnData(),
-    getBscGmgnData(),
-  ]);
-
-  const wallet = [...sol, ...bsc].find(
-    (w) => w.wallet_address.toLowerCase() === address.toLowerCase(),
-  ) || null;
-
-  const gmgnWallet = [...solGmgn, ...bscGmgn].find(
-    (w) => w.wallet_address.toLowerCase() === address.toLowerCase(),
-  ) || null;
-
+async function queryDatabaseDetail(address: string) {
   const tradeWhere = buildTradeWhere(address);
   const submissionWhere = buildSubmissionWhere(address);
 
@@ -174,6 +155,47 @@ export async function getWalletDetail(addressRaw: string): Promise<WalletDetailR
       .where(sql`${walletVouch.submissionId} = ${submission.id}`);
     vouchCount = Number(vouchRow?.count || 0);
   }
+
+  return { tradeStatsRow, recentTradesRows, topTokensRows, submission: submission as typeof submission | null, vouchCount };
+}
+
+type DatabaseDetail = Awaited<ReturnType<typeof queryDatabaseDetail>>;
+
+/** Trade history and community data. Empty when the database is absent or down, so the profile still renders. */
+async function loadDatabaseDetail(address: string): Promise<
+  Omit<DatabaseDetail, "tradeStatsRow"> & { tradeStatsRow?: DatabaseDetail["tradeStatsRow"] }
+> {
+  const empty = { recentTradesRows: [], topTokensRows: [], submission: null, vouchCount: 0 };
+  if (!isDatabaseConfigured()) return empty;
+  try {
+    return await queryDatabaseDetail(address);
+  } catch (error) {
+    console.error("[wallet-detail] database query failed:", error);
+    return empty;
+  }
+}
+
+export async function getWalletDetail(addressRaw: string): Promise<WalletDetailResult> {
+  const address = normalizeAddress(addressRaw.trim());
+  const inferredChain = inferChainFromAddress(address);
+
+  const [sol, bsc, xProfiles, solGmgn, bscGmgn] = await Promise.all([
+    getAllSolanaWallets(),
+    getBscWallets(),
+    getXProfiles(),
+    getSolGmgnData(),
+    getBscGmgnData(),
+  ]);
+
+  const wallet = [...sol, ...bsc].find(
+    (w) => w.wallet_address.toLowerCase() === address.toLowerCase(),
+  ) || null;
+
+  const gmgnWallet = [...solGmgn, ...bscGmgn].find(
+    (w) => w.wallet_address.toLowerCase() === address.toLowerCase(),
+  ) || null;
+
+  const { tradeStatsRow, recentTradesRows, topTokensRows, submission, vouchCount } = await loadDatabaseDetail(address);
 
   const xProfileSource = wallet?.twitter ? getXProfile(xProfiles, wallet.twitter) : null;
 
