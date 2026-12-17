@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Each build worker loads the full wallet data. The default is one per core,
+  // which runs out of memory on build machines with many cores.
+  experimental: { cpus: 2 },
   // The repo root also carries a package-lock.json (for the scrapers), so Next
   // otherwise infers the wrong workspace root for this app and warns on build.
   turbopack: { root: __dirname },
