@@ -4,7 +4,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentProxyFromHTTPServer, x402HTTPResourceServer, x402ResourceServer } from "@x402/next";
 import { publicOrigin, publicRequestUrl } from "@/lib/public-url";
-import { X402_ENABLED, X402_FACILITATOR_URL, X402_NETWORK, X402_ROUTES, isX402GatedRoute } from "@/lib/x402";
+import { X402_ENABLED, X402_FACILITATOR_URL, X402_NETWORK, X402_ROUTES, isSameOriginRequest, isX402GatedRoute } from "@/lib/x402";
 // X402_ROUTES uses a single "/api/*" wildcard — all new API routes are gated automatically.
 
 // Build the x402 payment proxy once at module load time.
@@ -70,10 +70,7 @@ export async function middleware(request: NextRequest) {
   // Requests originating from the app itself (same origin) also bypass payment.
   if (x402 && isX402GatedRoute(pathname)) {
     const sessionCookie = getSessionCookie(request);
-    const requestOrigin = request.headers.get("origin");
-    const appOrigin = publicOrigin(request.headers);
-    const isSameOrigin =
-      requestOrigin !== null && requestOrigin === appOrigin;
+    const isSameOrigin = isSameOriginRequest(request.headers, publicOrigin(request.headers));
     if (!sessionCookie && !isSameOrigin && x402Server) {
       if (!(await ensureFacilitator(x402Server))) return facilitatorUnavailable();
       // request.url holds the container's own host (https://localhost:8080) behind Cloud Run; the

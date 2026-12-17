@@ -19,6 +19,10 @@ export const user = pgTable("user", {
   role: text("role").notNull().default("user"),
   username: varchar("username", { length: 20 }).unique(),
   displayUsername: varchar("display_username", { length: 20 }),
+  // Written by the Better Auth admin plugin.
+  banned: boolean("banned").default(false),
+  banReason: text("ban_reason"),
+  banExpires: timestamp("ban_expires"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -31,6 +35,7 @@ export const session = pgTable("session", {
   updatedAt: timestamp("updated_at").notNull(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
+  impersonatedBy: text("impersonated_by"),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
@@ -179,8 +184,10 @@ export const walletVouch = pgTable(
 
 export const walletAddress = pgTable("wallet_address", {
   id: text("id").primaryKey(),
-  walletAddress: text("wallet_address").notNull(),
+  // Better Auth looks this field up as `address`; the column keeps its original name.
+  address: text("wallet_address").notNull(),
   chainId: integer("chain_id").notNull(),
+  isPrimary: boolean("is_primary").default(false),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),

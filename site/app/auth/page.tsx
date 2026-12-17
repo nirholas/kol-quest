@@ -95,7 +95,7 @@ function AuthContent() {
 
       const nonceRes = await authClient.$fetch("/siwe/nonce", {
         method: "POST",
-        body: { walletAddress, chainId: 1 },
+        body: {},
       });
       const nonceData = nonceRes.data as { nonce?: string } | null;
       if (!nonceData?.nonce) throw new Error("Failed to get nonce");
@@ -124,7 +124,7 @@ function AuthContent() {
 
       const verifyRes = await authClient.$fetch("/siwe/verify", {
         method: "POST",
-        body: { message, signature, walletAddress, chainId: 1 },
+        body: { message, signature },
       });
 
       if (!(verifyRes.data as { success?: boolean } | null)?.success) throw new Error("Wallet verification failed");

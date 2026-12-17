@@ -79,6 +79,16 @@ export const X402_FREE_PREFIXES: string[] = [
   "/api/og", // Open Graph share image: link previews and crawlers cannot pay
 ];
 
+/**
+ * True when the request comes from the site's own pages. Browsers leave out `Origin`
+ * on same-origin GETs, so `Sec-Fetch-Site` (which page scripts cannot set) covers those.
+ */
+export function isSameOriginRequest(headers: Headers, appOrigin: string): boolean {
+  const origin = headers.get("origin");
+  if (origin !== null) return origin === appOrigin;
+  return headers.get("sec-fetch-site") === "same-origin";
+}
+
 /** Returns true if the given pathname should be gated by x402. */
 export function isX402GatedRoute(pathname: string): boolean {
   if (!X402_ENABLED) return false;
