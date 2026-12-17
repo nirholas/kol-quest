@@ -1,0 +1,29 @@
+# Render Blueprint for the kol.quest web app (free plan).
+# https://render.com/deploy?repo=https://github.com/nirholas/kol-quest
+# Public pages run without a database. Add DATABASE_URL in the Render dashboard
+# to turn on sign-in and community features (see site/scripts/auth-columns.sql).
+services:
+  - type: web
+    name: kol-quest
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./site/Dockerfile
+    dockerContext: ./site
+    # Not /api/health: that reports 503 until a database is connected.
+    healthCheckPath: /robots.txt
+    buildFilter:
+      paths:
+        - site/**
+    envVars:
+      - key: NEXT_PUBLIC_URL
+        value: https://kol.quest
+      - key: BETTER_AUTH_URL
+        value: https://kol.quest
+      - key: BETTER_AUTH_TRUSTED_ORIGINS
+        value: https://kol.quest,https://www.kol.quest
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
