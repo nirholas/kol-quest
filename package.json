@@ -56,8 +56,7 @@
   "dependencies": {
     "@radix-ui/react-select": "^2.4.4",
     "lightweight-charts": "^5.4.0",
-    "playwright": "^1.66.0",
-    "xactions": "^5.0.0"
+    "playwright": "^1.66.0"
   },
   "overrides": {
     "zod": "^4.6.7"

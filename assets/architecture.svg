@@ -61,7 +61,6 @@
 
   <rect x="240" y="85" width="140" height="140" rx="10" fill="#a855f7" opacity="0.04" stroke="#a855f7" stroke-width="0.8" stroke-opacity="0.3"/>
   <text x="310" y="115" text-anchor="middle" font-family="monospace" font-size="10" fill="#c4b5fd">Playwright</text>
-  <text x="310" y="135" text-anchor="middle" font-family="monospace" font-size="10" fill="#c4b5fd">xactions</text>
   <text x="310" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" fill="#6b7280">Scrape + Transform</text>
   <line x1="265" y1="170" x2="355" y2="170" stroke="#a855f7" stroke-width="0.5" stroke-opacity="0.3"/>
   <text x="310" y="190" text-anchor="middle" font-family="monospace" font-size="10" fill="#c4b5fd">Trade Ingest</text>

@@ -111,7 +111,7 @@ export interface UnifiedWallet {
   sparkline?: number[]; // 7-day daily profit values (GMGN wallets only)
 }
 
-// X/Twitter profile data (scraped via xactions)
+// X/Twitter profile data
 export interface XProfile {
   id: string | null;
   username: string;

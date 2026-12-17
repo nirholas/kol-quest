@@ -153,7 +153,7 @@ To run the full web app (PostgreSQL required) or the MCP server for AI assistant
 | **Styling** | Tailwind CSS, custom dark design system |
 | **Database** | PostgreSQL + Drizzle ORM |
 | **Auth** | Better-Auth (email, Solana, Ethereum) |
-| **Scraping** | Playwright, xactions (X/Twitter) |
+| **Scraping** | Playwright |
 | **Crypto** | TweetNaCl, bs58, ethers.js |
 | **Data** | KolScan API, GMGN API, X/Twitter |
 | **API** | Next.js API Routes + Bun REST API (port 3002) |
