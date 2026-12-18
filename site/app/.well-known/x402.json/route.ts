@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { X402_PAYMENT_ADDRESS } from "@/lib/x402";
+import { readX402Config } from "@/lib/x402";
 
 const BASE_URL = (process.env.NEXT_PUBLIC_URL || "https://kol.quest").replace(/\/$/, "");
 
@@ -10,11 +10,18 @@ const BASE_URL = (process.env.NEXT_PUBLIC_URL || "https://kol.quest").replace(/\
  * Spec: https://x402scan.com/discovery
  */
 export async function GET() {
+  const config = readX402Config();
+  if (!config.ready || !config.payTo || !config.network) {
+    return NextResponse.json(
+      { error: "payments_not_configured", detail: "This server has no complete x402 configuration." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } },
+    );
+  }
   return NextResponse.json(
     {
-      x402Version: 1,
-      payTo: X402_PAYMENT_ADDRESS,
-      network: "base",
+      x402Version: 2,
+      payTo: config.payTo,
+      network: config.network,
       name: "KolQuest",
       description:
         "Smart wallet intelligence — track top crypto KOL wallets, leaderboards, PnL analytics, and trade feeds across Solana & BSC.",

@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { X402_PAYMENT_ADDRESS } from "@/lib/x402";
-
-/** USDC contract on Base mainnet */
-const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
-
-/** $0.01 USDC in micro-USDC (6 decimals) */
-const PRICE_PER_REQUEST = "10000";
+import { readX402Config, X402_MAX_TIMEOUT_SECONDS, X402_PRICE_ATOMIC, type X402Config } from "@/lib/x402";
 
 const BASE_URL = (process.env.NEXT_PUBLIC_URL || "https://kol.quest").replace(/\/$/, "");
 
@@ -409,39 +403,36 @@ const RESOURCE_DEFS: ResourceDef[] = [
 // Build discovery items
 // ---------------------------------------------------------------------------
 
-function buildItems() {
+/** Discovery items in x402 v2 terms, identical to what each route's 402 asks for. */
+function buildItems(config: X402Config) {
+  const { payTo, network, networkInfo } = config;
+  if (!payTo || !network || !networkInfo) return [];
   const now = new Date().toISOString();
   return RESOURCE_DEFS.map(({ path, description, method, queryParams, outputSchema, tags }) => {
     const resource = `${BASE_URL}${path}`;
     return {
       resource,
       type: "http" as const,
-      x402Version: 1,
+      x402Version: 2,
       accepts: [
         {
           scheme: "exact",
-          network: "base",
-          maxAmountRequired: PRICE_PER_REQUEST,
-          resource,
-          description,
-          mimeType: "application/json",
-          payTo: X402_PAYMENT_ADDRESS,
-          maxTimeoutSeconds: 300,
-          asset: USDC_BASE,
-          outputSchema: {
-            input: {
-              type: "http",
-              method,
-              discoverable: true,
-              ...(queryParams ? { queryParams } : {}),
-            },
-            output: outputSchema ?? { type: "object" },
-          },
-          extra: { name: "USD Coin", version: "2" },
+          network,
+          amount: X402_PRICE_ATOMIC,
+          asset: networkInfo.usdc,
+          payTo,
+          maxTimeoutSeconds: X402_MAX_TIMEOUT_SECONDS,
+          extra: { ...networkInfo.eip712 },
         },
       ],
       lastUpdated: now,
-      metadata: { tags: tags ?? [] },
+      metadata: {
+        description,
+        mimeType: "application/json",
+        tags: tags ?? [],
+        input: { type: "http", method, ...(queryParams ? { queryParams } : {}) },
+        output: outputSchema ?? { type: "object" },
+      },
     };
   });
 }
@@ -455,13 +446,20 @@ export async function GET(request: NextRequest) {
   const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "50", 10), 1), 100);
   const offset = Math.max(parseInt(searchParams.get("offset") || "0", 10), 0);
 
-  const all = buildItems();
+  const config = readX402Config();
+  if (!config.ready) {
+    return NextResponse.json(
+      { error: "payments_not_configured", detail: "This server has no complete x402 configuration, so it lists no paid resources." },
+      { status: 503, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } },
+    );
+  }
+  const all = buildItems(config);
   const total = all.length;
   const items = all.slice(offset, offset + limit);
 
   return NextResponse.json(
     {
-      x402Version: 1,
+      x402Version: 2,
       items,
       pagination: { limit, offset, total },
     },

@@ -1,99 +1,71 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
-import { HTTPFacilitatorClient } from "@x402/core/server";
-import { ExactEvmScheme } from "@x402/evm/exact/server";
-import { paymentProxyFromHTTPServer, x402HTTPResourceServer, x402ResourceServer } from "@x402/next";
 import { publicOrigin, publicRequestUrl } from "@/lib/public-url";
-import { X402_ENABLED, X402_FACILITATOR_URL, X402_NETWORK, X402_ROUTES, isSameOriginRequest, isX402GatedRoute } from "@/lib/x402";
-// X402_ROUTES uses a single "/api/*" wildcard — all new API routes are gated automatically.
+import { readX402Config, isX402GatedRoute } from "@/lib/x402";
+import { createPaymentGate, PAYMENT_CORS_HEADERS } from "@/lib/x402-gate";
+import { decideApiRequest, issueSitePass, readCookie, SITE_PASS_COOKIE, SITE_PASS_TTL_SECONDS, sitePassCookie, sitePassSecondsLeft, sitePassSecret } from "@/lib/api-access";
+import { hasValidSession } from "@/lib/session-check";
+// The x402 gate covers every /api/* route; exemptions are in X402_FREE_PREFIXES (lib/x402.ts).
 
-// Build the x402 payment proxy once at module load time.
-const x402Server = X402_ENABLED
-  ? new x402HTTPResourceServer(
-      new x402ResourceServer(new HTTPFacilitatorClient({ url: X402_FACILITATOR_URL })).register(
-        X402_NETWORK,
-        new ExactEvmScheme(),
-      ),
-      X402_ROUTES,
-    )
-  : null;
-// Facilitator sync is done below instead of by the SDK, whose startup sync
-// calls process.exit() when the facilitator cannot settle the route.
-const x402 = x402Server ? paymentProxyFromHTTPServer(x402Server, undefined, undefined, false) : null;
-
-const FACILITATOR_RETRY_MS = 60_000;
-let facilitatorReady: Promise<boolean> | null = null;
-let facilitatorFailedAt = 0;
-
-/** Fetches the facilitator's supported kinds once; retries at most once a minute after a failure. */
-function ensureFacilitator(server: x402HTTPResourceServer): Promise<boolean> {
-  if (!facilitatorReady && Date.now() - facilitatorFailedAt >= FACILITATOR_RETRY_MS) {
-    facilitatorReady = server.initialize().then(
-      () => true,
-      (error: unknown) => {
-        console.error(`[x402] facilitator ${X402_FACILITATOR_URL} cannot settle ${X402_NETWORK}:`, error);
-        facilitatorReady = null;
-        facilitatorFailedAt = Date.now();
-        return false;
-      },
-    );
-  }
-  return facilitatorReady ?? Promise.resolve(false);
+const x402Config = readX402Config();
+if (x402Config.enabled && !x402Config.ready) {
+  console.error(`[x402] paid API routes will answer 503 until configured: ${x402Config.problems.join("; ")}`);
 }
+const paymentGate = createPaymentGate(x402Config);
+const passSecret = sitePassSecret();
+const secureCookies = process.env.NODE_ENV === "production";
 
-function facilitatorUnavailable(): NextResponse {
-  return NextResponse.json(
-    {
-      error: "Payment facilitator unavailable",
-      detail: "x402 payments for this API cannot be verified right now. Sign in at the KolQuest site for free access, or retry later.",
-    },
-    { status: 503, headers: { "Retry-After": String(FACILITATOR_RETRY_MS / 1000), "Cache-Control": "no-store" } },
-  );
+async function withSitePass(request: NextRequest, response: NextResponse): Promise<NextResponse> {
+  if (!passSecret) return response;
+  const left = await sitePassSecondsLeft(readCookie(request.headers, SITE_PASS_COOKIE), passSecret);
+  if (left > SITE_PASS_TTL_SECONDS / 2) return response;
+  const pass = await issueSitePass(passSecret);
+  response.headers.append("Set-Cookie", sitePassCookie(pass.value, secureCookies));
+  return response;
 }
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // --- UI auth gates ---
+  // --- UI auth gates: a validated session, not just a cookie ---
   if (pathname.startsWith("/submit") || pathname.startsWith("/admin") || pathname.startsWith("/monitor")) {
-    const sessionCookie = getSessionCookie(request);
-    if (!sessionCookie) {
+    if (!(await hasValidSession(request).catch(() => false))) {
       const url = new URL("/auth", publicOrigin(request.headers));
       url.searchParams.set("redirect", pathname);
       return NextResponse.redirect(url);
     }
-    return NextResponse.next();
+    return withSitePass(request, NextResponse.next());
+  }
+
+  // --- Pages: hand the visitor a signed pass so the page's own /api calls work ---
+  if (!pathname.startsWith("/api/")) {
+    return withSitePass(request, NextResponse.next());
   }
 
   // --- x402 payment gate for data API routes ---
-  // Authenticated web-app users (session cookie present) get free access.
-  // Requests originating from the app itself (same origin) also bypass payment.
-  if (x402 && isX402GatedRoute(pathname)) {
-    const sessionCookie = getSessionCookie(request);
-    const isSameOrigin = isSameOriginRequest(request.headers, publicOrigin(request.headers));
-    if (!sessionCookie && !isSameOrigin && x402Server) {
-      if (!(await ensureFacilitator(x402Server))) return facilitatorUnavailable();
-      // request.url holds the container's own host (https://localhost:8080) behind Cloud Run; the
-      // x402 SDK copies it into the payment requirement's `resource`, so hand it the public URL.
-      const publicRequest = new NextRequest(publicRequestUrl(request.url, request.headers), {
-        method: request.method,
-        headers: request.headers,
-      });
-      return x402(publicRequest);
-    }
-  }
-
-  return NextResponse.next();
+  if (!isX402GatedRoute(pathname, x402Config.enabled)) return NextResponse.next();
+  // request.url holds the server's own host behind the proxy; the payment requirement's
+  // `resource` must name the public URL the buyer used.
+  const decision = await decideApiRequest(request, publicRequestUrl(request.url, request.headers), {
+    hasValidSession,
+    sitePassSecret: passSecret,
+    gate: paymentGate,
+  });
+  if (decision.kind === "preflight") return new NextResponse(null, { status: 204, headers: PAYMENT_CORS_HEADERS });
+  // A page left open keeps polling; renewing the pass at half-life keeps it working.
+  if (decision.kind === "free") return decision.via === "site-pass" ? withSitePass(request, NextResponse.next()) : NextResponse.next();
+  if (decision.kind === "respond") return decision.response;
+  const response = NextResponse.next();
+  for (const [name, value] of Object.entries(decision.headers)) response.headers.set(name, value);
+  return response;
 }
 
 export const config = {
+  // Node.js runtime: the session check reads the database through better-auth.
+  runtime: "nodejs",
   matcher: [
-    // UI auth gates
-    "/submit",
-    "/admin/:path*",
-    "/monitor",
-    "/monitor/:path*",
-    // x402 gate — covers ALL /api/* routes; exemptions are handled in isX402GatedRoute
+    // Every page (for the visitor pass and the UI auth gates) and every API route.
+    // Static files and Next.js internals are left out.
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt|xml|json|webmanifest|woff2?)$).*)",
     "/api/:path*",
   ],
 };

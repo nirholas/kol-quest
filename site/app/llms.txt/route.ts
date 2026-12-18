@@ -26,7 +26,7 @@ KolQuest is a proprietary project. Its source is published at https://github.com
 
 ## Hosted API
 
-The hosted API lives under https://kol.quest/api/. Requests without a signed-in session are answered with HTTP 402 and an x402 payment request ($0.01 USDC per request on Base). Signed-in web sessions are free. Discovery documents: https://kol.quest/.well-known/x402.json and https://kol.quest/api/discovery/resources.
+The hosted API lives under https://kol.quest/api/. An API request costs $0.01 USDC through x402 v2 (\`exact\` scheme on Base): a request without payment is answered with HTTP 402 and a PAYMENT-REQUIRED header, and is served once the payment settles. Signed-in users and visitors browsing the site's pages use it free. Discovery documents: https://kol.quest/.well-known/x402.json and https://kol.quest/api/discovery/resources.
 
 ## Self-hosted API
 

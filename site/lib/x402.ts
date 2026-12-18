@@ -1,97 +1,160 @@
 /**
  * x402 payment configuration for KolQuest API routes.
  *
- * ALL /api/* routes are gated by default — $0.01 USDC per request on Base mainnet.
- * Any new route added under /api/ is automatically gated without further changes.
- * Authenticated web-app users (session cookie present) bypass payment.
+ * Every /api/* route is gated: $0.01 USDC per request, x402 v2, `exact` scheme. Any new
+ * route under /api/ is gated without further changes. Exemptions are listed in
+ * X402_FREE_PREFIXES below. Free access for the site's own visitors is decided in
+ * lib/api-access.ts (a validated sign-in session or a signed visitor pass), never from
+ * request headers such as Origin or Sec-Fetch-Site.
  *
- * Exceptions (always free, no x402 required) — see X402_FREE_PREFIXES below:
- *  - /api/auth          — Better-Auth endpoints (auth itself cannot require payment)
- *  - /api/health        — Infra health-check probe
- *  - /api/openapi.json  — OpenAPI spec for agent discoverability
- *  - /api/og            - Open Graph share image referenced by every page's meta tags
- *  - /api/admin         — Admin management (session + role protected at handler level)
- *  - /api/cron          — Cloud Scheduler jobs (protected by CRON_SECRET bearer token)
- *  - /api/cache         — Internal cache management (admin-only at handler level)
- *  - /api/trades/ingest — Internal trade ingestion (protected by INGEST_SECRET)
+ * Configuration (all read from the environment; see MAINNET.md):
+ *  - X402_PAY_TO           USDC recipient. Required, no default. (X402_PAYMENT_ADDRESS is
+ *                          accepted as the older name.)
+ *  - X402_NETWORK          eip155:8453 (Base mainnet) or eip155:84532 (Base Sepolia).
+ *                          Required, so mainnet is never switched on by accident.
+ *  - X402_FACILITATOR_URL  Facilitator that verifies and settles. Required on Base mainnet;
+ *                          on Base Sepolia it defaults to https://x402.org/facilitator.
+ *  - X402_ENABLED=false    turns the gate off (self-hosted installs).
  *
- * ADDING NEW API ROUTES:
- *  - Public data routes are gated automatically — no changes needed here.
- *  - If a new route must be exempt, add its prefix to X402_FREE_PREFIXES.
- *
- * To change the payment address set X402_PAYMENT_ADDRESS in the environment.
- * To disable x402 entirely set X402_ENABLED=false.
- *
- * FACILITATOR: payments are verified and settled by the facilitator at
- * X402_FACILITATOR_URL (default https://x402.org/facilitator, which only
- * settles testnets). Base mainnet needs a facilitator that lists
- * "exact" on eip155:8453 in its /supported response; until one is set,
- * gated requests get a 503 and the facilitator is re-checked every minute.
+ * If anything is missing, paid routes answer 503 and say what is missing. They never
+ * fall back to a built-in payee.
  */
 
 export const X402_ENABLED = process.env.X402_ENABLED !== "false";
 
-/** USDC recipient on Base mainnet. Falls back to hardcoded default. */
-export const X402_PAYMENT_ADDRESS =
-  (process.env.X402_PAYMENT_ADDRESS as `0x${string}`) ||
-  "0x40252CFDF8B20Ed757D61ff157719F33Ec332402";
+/** Price of one API request. */
+export const X402_PRICE = "$0.01";
+/** The same price in USDC atomic units (6 decimals). */
+export const X402_PRICE_ATOMIC = "10000";
+/** How long a signed payment stays valid (checklist §3.5: keep it small). */
+export const X402_MAX_TIMEOUT_SECONDS = 60;
 
-/** Facilitator that verifies and settles payments (x402 v2 HTTP API). */
-export const X402_FACILITATOR_URL =
-  process.env.X402_FACILITATOR_URL || "https://x402.org/facilitator";
+/** Testnet facilitator. It settles testnets only. */
+export const TESTNET_FACILITATOR_URL = "https://x402.org/facilitator";
 
-/** Base mainnet as a CAIP-2 network id (x402 v2). */
-export const X402_NETWORK = "eip155:8453" as const;
+export interface X402NetworkInfo {
+  label: string;
+  mainnet: boolean;
+  chainId: number;
+  /** Circle USDC on this chain. */
+  usdc: `0x${string}`;
+  /** EIP-712 domain of that USDC contract, read from the chain. */
+  eip712: { name: string; version: string };
+}
 
-/**
- * Single wildcard route that covers every /api/* path.
- * New routes are gated automatically — no changes needed here.
- */
-export const X402_ROUTES = {
-  "/api/*": {
-    accepts: {
-      scheme: "exact",
-      price: "$0.01",
-      network: X402_NETWORK,
-      payTo: X402_PAYMENT_ADDRESS,
-    },
-    description: "KolQuest wallet intelligence API",
-    mimeType: "application/json",
+/** Networks this site can charge on. USDC domains verified on chain 2026-12-18. */
+export const X402_NETWORKS: Record<string, X402NetworkInfo> = {
+  "eip155:8453": {
+    label: "Base",
+    mainnet: true,
+    chainId: 8453,
+    usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    eip712: { name: "USD Coin", version: "2" },
+  },
+  "eip155:84532": {
+    label: "Base Sepolia",
+    mainnet: false,
+    chainId: 84532,
+    usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    eip712: { name: "USDC", version: "2" },
   },
 };
 
+export type X402Network = `${string}:${string}`;
+
+export interface X402Config {
+  enabled: boolean;
+  /** True when every required setting is present and valid. */
+  ready: boolean;
+  /** What is missing or wrong, for logs and the 503 body. Empty when ready. */
+  problems: string[];
+  payTo: `0x${string}` | null;
+  network: X402Network | null;
+  networkInfo: X402NetworkInfo | null;
+  facilitatorUrl: string | null;
+}
+
+type Env = Record<string, string | undefined>;
+
+const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+const ZERO_ADDRESS = /^0x0{40}$/i;
+
+/** Reads and checks the x402 settings. Never invents a payee, network or facilitator for mainnet. */
+export function readX402Config(env: Env = process.env): X402Config {
+  const enabled = env.X402_ENABLED !== "false";
+  const problems: string[] = [];
+
+  const rawPayTo = (env.X402_PAY_TO || env.X402_PAYMENT_ADDRESS || "").trim();
+  let payTo: `0x${string}` | null = null;
+  if (!rawPayTo) problems.push("X402_PAY_TO is not set");
+  else if (!ADDRESS.test(rawPayTo) || ZERO_ADDRESS.test(rawPayTo)) problems.push("X402_PAY_TO is not a valid EVM address");
+  else payTo = rawPayTo as `0x${string}`;
+
+  const rawNetwork = (env.X402_NETWORK || "").trim();
+  let network: X402Network | null = null;
+  let networkInfo: X402NetworkInfo | null = null;
+  if (!rawNetwork) problems.push("X402_NETWORK is not set (eip155:8453 for Base mainnet, eip155:84532 for Base Sepolia)");
+  else if (!X402_NETWORKS[rawNetwork]) problems.push(`X402_NETWORK ${rawNetwork} is not supported (use eip155:8453 or eip155:84532)`);
+  else {
+    network = rawNetwork as X402Network;
+    networkInfo = X402_NETWORKS[rawNetwork];
+  }
+
+  let facilitatorUrl: string | null = null;
+  const rawFacilitator = (env.X402_FACILITATOR_URL || "").trim();
+  if (rawFacilitator) {
+    try {
+      const url = new URL(rawFacilitator);
+      if (url.protocol !== "https:" && !(url.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname))) {
+        problems.push("X402_FACILITATOR_URL must use https");
+      } else {
+        facilitatorUrl = rawFacilitator.replace(/\/$/, "");
+      }
+    } catch {
+      problems.push("X402_FACILITATOR_URL is not a valid URL");
+    }
+  } else if (networkInfo && !networkInfo.mainnet) {
+    facilitatorUrl = TESTNET_FACILITATOR_URL;
+  } else if (networkInfo?.mainnet) {
+    problems.push("X402_FACILITATOR_URL is not set (required on mainnet: x402.org settles testnets only)");
+  }
+  if (networkInfo?.mainnet && facilitatorUrl === TESTNET_FACILITATOR_URL) {
+    problems.push("X402_FACILITATOR_URL points at the testnet-only x402.org facilitator; mainnet needs one that settles eip155:8453");
+  }
+
+  return {
+    enabled,
+    ready: enabled && problems.length === 0,
+    problems: enabled ? problems : [],
+    payTo,
+    network,
+    networkInfo,
+    facilitatorUrl,
+  };
+}
+
 /**
- * Route prefixes that are explicitly exempt from x402 gating.
- * These are infrastructure, auth, or internal endpoints that must remain free.
+ * Route prefixes that are exempt from x402 gating: infrastructure, auth, or internal
+ * endpoints that must remain free. Each one is checked by its own handler where needed.
  *
- * DO NOT add feature/data routes here — they should be gated.
- * Session-authenticated users already bypass x402 automatically.
+ * DO NOT add feature/data routes here; they should be gated.
  */
 export const X402_FREE_PREFIXES: string[] = [
-  "/api/auth",
-  "/api/health",
-  "/api/openapi.json",
-  "/api/admin",
-  "/api/cron",
-  "/api/cache",
-  "/api/trades/ingest",
-  "/api/discovery", // x402scan discovery — must be freely accessible
+  "/api/auth", // Better-Auth endpoints (auth itself cannot require payment)
+  "/api/health", // infra health-check probe
+  "/api/openapi.json", // OpenAPI spec for agent discoverability
+  "/api/admin", // session + role checked in each handler
+  "/api/cron", // CRON_SECRET bearer token checked in each handler
+  "/api/cache", // admin-only at handler level
+  "/api/trades/ingest", // INGEST_SECRET checked in the handler
+  "/api/discovery", // x402 discovery: must be freely readable
   "/api/og", // Open Graph share image: link previews and crawlers cannot pay
 ];
 
-/**
- * True when the request comes from the site's own pages. Browsers leave out `Origin`
- * on same-origin GETs, so `Sec-Fetch-Site` (which page scripts cannot set) covers those.
- */
-export function isSameOriginRequest(headers: Headers, appOrigin: string): boolean {
-  const origin = headers.get("origin");
-  if (origin !== null) return origin === appOrigin;
-  return headers.get("sec-fetch-site") === "same-origin";
-}
-
 /** Returns true if the given pathname should be gated by x402. */
-export function isX402GatedRoute(pathname: string): boolean {
-  if (!X402_ENABLED) return false;
+export function isX402GatedRoute(pathname: string, enabled: boolean = X402_ENABLED): boolean {
+  if (!enabled) return false;
   if (!pathname.startsWith("/api/")) return false;
-  return !X402_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  // Whole path segments only: "/api/auth" exempts /api/auth/* but not /api/authors.
+  return !X402_FREE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
