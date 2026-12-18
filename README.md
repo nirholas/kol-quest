@@ -278,7 +278,7 @@ Base URL: your app URL (e.g. `http://localhost:3000`)
 
 #### Trades: `GET /api/trades`
 
-Query trade activity with cursor-based pagination. On the hosted site at kol.quest every `/api/*` data route is gated by [x402](https://www.x402.org): a request without a signed-in session costs 0.01 USDC on Base and otherwise returns HTTP 402. A self-hosted app can turn the gate off with `X402_ENABLED=false`.
+Query trade activity with cursor-based pagination. On the hosted site at kol.quest every `/api/*` data route is gated by [x402](https://www.x402.org) v2: a request costs 0.01 USDC on Base (`exact` scheme), and one without payment gets HTTP 402 with a `PAYMENT-REQUIRED` header. Signed-in users and visitors browsing the site's pages use it free. A self-hosted app can turn the gate off with `X402_ENABLED=false`; going live with payments is described in [MAINNET.md](MAINNET.md).
 
 | Param | Type | Description | Default |
 |:------|:-----|:------------|:--------|
@@ -334,7 +334,7 @@ curl 'http://localhost:3000/api/trades?wallet=CyaE1Vxv...&cursor=2025-01-15T12:3
 
 #### Submissions: `GET /api/submissions`
 
-List all approved community wallet submissions. Same x402 gate as above for requests without a session.
+List all approved community wallet submissions. Same x402 gate as above.
 
 #### Submissions: `POST /api/submissions`
 
@@ -672,7 +672,7 @@ kol-quest/
 
 ### Production (Cloud Run + Cloudflare)
 
-[kol.quest](https://kol.quest) runs the `site/` app on Google Cloud Run, fronted by the Cloudflare Worker in [`deploy/cloudflare-proxy/`](deploy/cloudflare-proxy/). [docs.kol.quest](https://docs.kol.quest) is the `docs/` folder on Cloudflare Pages. Cloud Scheduler calls `/api/cron/analytics-refresh` every 15 minutes. Redeploy commands, secrets, and rollback steps are in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
+The `site/` app runs on Render from [`render.yaml`](render.yaml) ([kol-quest.onrender.com](https://kol-quest.onrender.com/)), fronted for [kol.quest](https://kol.quest) by the Cloudflare Worker in [`deploy/cloudflare-proxy/`](deploy/cloudflare-proxy/). [docs.kol.quest](https://docs.kol.quest) is the `docs/` folder on Cloudflare Pages. Redeploy commands, secrets, and rollback steps are in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Turning on paid API access (payee, facilitator, first real payment) is in [MAINNET.md](MAINNET.md).
 
 ### Self-Hosted
 
@@ -768,7 +768,7 @@ KolScan (leaderboard rankings by profit, wins and losses over daily, weekly and 
 The standalone Bun API and the MCP server need no key and read the committed JSON files. The web app needs a PostgreSQL `DATABASE_URL` and an `AUTH_SECRET`. The optional data fetchers read keys such as `HELIUS_API_KEY` and `BIRDEYE_API_KEY` from `.env`, and skip a source when its key is missing (see `.env.example`).
 
 **Is it free? What does the API cost?**
-Browsing [kol.quest](https://kol.quest) is free. On the hosted site, programmatic `/api/*` requests without a signed-in session are charged 0.01 USDC on Base through x402. The standalone Bun API you run yourself has no payment gate. The source code is proprietary and all rights are reserved (see [LICENSE](LICENSE)), so running or redistributing it needs the copyright owner's permission.
+Browsing [kol.quest](https://kol.quest) is free. On the hosted site, programmatic `/api/*` requests are charged 0.01 USDC on Base through x402 v2; signed-in users and the site's own pages are not charged. Paid access is off until the operator sets a payee, network and facilitator ([MAINNET.md](MAINNET.md)); until then those requests get HTTP 503. The standalone Bun API you run yourself has no payment gate. The source code is proprietary and all rights are reserved (see [LICENSE](LICENSE)), so running or redistributing it needs the copyright owner's permission.
 
 **How do I use it from Claude or another AI assistant?**
 Run `bun mcp/index.ts` and register it as an MCP server in your client. The Claude Desktop configuration is in [MCP Server](#mcp-server-ai-integration). The repository also contains a Claude Code plugin under `plugins/kol-quest/`.

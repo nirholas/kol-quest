@@ -77,8 +77,11 @@ npm run mcp               # MCP stdio server for AI assistants
 | `ADMIN_USERNAME` | Optional | Auto-promotes this username to admin on first login |
 | `GMGN_TOKEN` | Optional | Bearer token for GMGN API (reduces rate-limit hits) |
 | `X402_ENABLED` | Optional | Set to `false` to disable x402 payment gating (default: enabled) |
-| `X402_PAYMENT_ADDRESS` | Optional | Override the USDC recipient address on Base mainnet for x402 payments |
-| `X402_FACILITATOR_URL` | Optional | x402 v2 facilitator that verifies and settles payments (default: `https://x402.org/facilitator`, testnets only). Set a facilitator that supports `exact` on `eip155:8453` for Base mainnet |
+| `X402_PAY_TO` | For paid API | USDC recipient. No default: without it paid `/api/*` routes answer 503. `X402_PAYMENT_ADDRESS` is read as the older name |
+| `X402_NETWORK` | For paid API | `eip155:8453` (Base mainnet) or `eip155:84532` (Base Sepolia). No default |
+| `X402_FACILITATOR_URL` | Mainnet | x402 v2 facilitator that verifies and settles. Required on Base mainnet; on Base Sepolia it defaults to `https://x402.org/facilitator` (testnets only). See `MAINNET.md` |
+| `SITE_VISITOR_PASS` | Optional | `off` stops the signed visitor pass, so only signed-in users and payers can call `/api/*` |
+| `SITE_PASS_SECRET` | Optional | Key for the visitor pass (32+ chars). Falls back to `BETTER_AUTH_SECRET` / `AUTH_SECRET`; with none, no passes are issued |
 
 ---
 

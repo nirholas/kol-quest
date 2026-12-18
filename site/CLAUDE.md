@@ -37,7 +37,11 @@ npm run ingest:poll   # Poll GMGN API for live trades
 
 **All `/api/**` routes are x402-gated by default.** The middleware uses a catch-all
 `/api/:path*` matcher and gates every route unless it is listed in `X402_FREE_PREFIXES`
-in `lib/x402.ts`. Session-authenticated users (web app) bypass payment automatically.
+in `lib/x402.ts`. The gate itself is `lib/x402-gate.ts`; who gets in free is `lib/api-access.ts`:
+signed-in users on a session better-auth finds in the database, and visitors holding the
+HMAC-signed visitor pass middleware sets on page loads. Never grant free access on a cookie
+merely existing or on Origin / Sec-Fetch-Site / Host / X-Forwarded-* headers: any client
+sets those. `cd site && npm test` covers the attacks (tests/x402-gate.test.ts).
 
 **When adding a new API route:**
 - Public/data routes: no changes needed, gated automatically.

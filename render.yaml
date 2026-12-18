@@ -27,3 +27,11 @@ services:
         generateValue: true
       - key: CRON_SECRET
         generateValue: true
+      # x402 paid API (see MAINNET.md). No defaults: until these are set, paid
+      # /api/* requests get 503 and nothing is charged.
+      - key: X402_PAY_TO
+        sync: false
+      - key: X402_NETWORK
+        sync: false
+      - key: X402_FACILITATOR_URL
+        sync: false

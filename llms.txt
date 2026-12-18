@@ -7,7 +7,7 @@ kol-quest is a Next.js 16 app on PostgreSQL (Drizzle ORM), plus Playwright scrap
 ## Use it
 
 - Web app: https://kol.quest
-- Hosted API: https://kol.quest/api/ (requests without a signed-in session cost 0.01 USDC on Base through x402 and otherwise return HTTP 402)
+- Hosted API: https://kol.quest/api/ (each request costs 0.01 USDC through x402 v2 on Base; without payment it returns HTTP 402 with a PAYMENT-REQUIRED header. Signed-in users and visitors browsing the site use it free)
 - OpenAPI: https://kol.quest/api/openapi.json
 - x402 discovery: https://kol.quest/.well-known/x402.json
 - Self-hosted Bun API (no payment gate): bun api/index.ts (or npm run api), port 3002, e.g. GET /api/top?timeframe=7&limit=5
