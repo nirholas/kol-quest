@@ -23,7 +23,7 @@ async function withSitePass(request: NextRequest, response: NextResponse): Promi
   return response;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // --- UI auth gates: a validated session, not just a cookie ---
@@ -59,9 +59,9 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
+// Next.js 16 proxy (formerly middleware). It always runs on the Node.js runtime, which
+// the session check needs: it reads the database through better-auth.
 export const config = {
-  // Node.js runtime: the session check reads the database through better-auth.
-  runtime: "nodejs",
   matcher: [
     // Every page (for the visitor pass and the UI auth gates) and every API route.
     // Static files and Next.js internals are left out.

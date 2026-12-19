@@ -60,7 +60,7 @@ curl -si -H 'Origin: https://kol.quest' -H 'Sec-Fetch-Site: same-origin' \
 ## What is and is not covered
 
 - Tested locally (`cd site && npm test`): attacks A1–A10 and A12–A14 from nirholas/agenti `docs/x402-correctness.md`, with payments signed over the Base mainnet USDC domain (`"USD Coin"`, version `"2"`, chain 8453) and checked by a local facilitator stand-in. A11 does not apply: every route has the same price and payee.
-- Not tested yet: a settlement on a Base mainnet fork or on mainnet itself, and the Next.js build of the middleware (the Node.js middleware runtime is required for the session lookup).
+- Not tested yet: a settlement on a Base mainnet fork or on mainnet itself, and a Next.js build of `site/proxy.ts` (it was not built in this pass for lack of disk; Next 16 runs the proxy on the Node.js runtime, which the session lookup needs).
 - The replay guard is in memory, so it covers one server process. Render's free plan runs one; more instances need a shared store.
 - The gate settles before the route handler runs (middleware cannot see the handler's response), so a paid request that then fails in the handler (say, a 404 for an unknown wallet) is still charged.
 - Nothing here is post-quantum: the payment is a secp256k1 signature checked by the USDC contract.

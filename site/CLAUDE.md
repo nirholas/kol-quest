@@ -35,7 +35,7 @@ npm run ingest:poll   # Poll GMGN API for live trades
 
 ### x402 Payment Gating
 
-**All `/api/**` routes are x402-gated by default.** The middleware uses a catch-all
+**All `/api/**` routes are x402-gated by default.** The proxy (`proxy.ts`, Next.js 16 middleware) uses a catch-all
 `/api/:path*` matcher and gates every route unless it is listed in `X402_FREE_PREFIXES`
 in `lib/x402.ts`. The gate itself is `lib/x402-gate.ts`; who gets in free is `lib/api-access.ts`:
 signed-in users on a session better-auth finds in the database, and visitors holding the

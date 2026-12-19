@@ -157,7 +157,7 @@ Three providers: `"credential"` (email/password), `"solana-wallet"` (ed25519 sig
 | `site/lib/auth.ts` | Better-Auth server config |
 | `site/lib/auth-client.ts` | Better-Auth browser client |
 | `site/drizzle/db/schema.ts` | Full DB schema |
-| `site/middleware.ts` | Next.js middleware (auth gates) |
+| `site/proxy.ts` | Next.js 16 proxy (formerly middleware): UI auth gates, visitor pass, x402 gate |
 | `site/app/layout.tsx` | Root layout, nav, footer |
 | `api/index.ts` | Standalone Bun REST API |
 | `mcp/index.ts` | MCP server (AI assistant interface) |

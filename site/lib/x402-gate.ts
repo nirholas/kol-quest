@@ -1,7 +1,7 @@
 /**
  * The x402 v2 payment gate for /api/*, built on x402HTTPResourceServer from @x402/core.
  *
- * It works on standard Request/Response objects, so middleware.ts and the tests run the
+ * It works on standard Request/Response objects, so proxy.ts (Next.js middleware) and the tests run the
  * same code. What it adds on top of the SDK (docs/x402-correctness.md in nirholas/agenti):
  *  - v2 only: a version 1 payload or an X-PAYMENT header gets 402 `invalid_x402_version`.
  *  - A 16 KB cap on PAYMENT-SIGNATURE (431 above it).
