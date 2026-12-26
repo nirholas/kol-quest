@@ -54,9 +54,9 @@
   ],
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
-    "@radix-ui/react-select": "^2.4.4",
+    "@radix-ui/react-select": "^2.5.1",
     "lightweight-charts": "^5.4.0",
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.1"
   },
   "overrides": {
     "zod": "^4.6.7"
